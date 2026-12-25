@@ -185,14 +185,14 @@
                     <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.interval]}"/>
                     <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditIntervalText}"/>
                   </Grid>
-                  <Slider Classes="aged" Minimum="1" Maximum="1440" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditIntervalValue, Mode=TwoWay}"/>
+                  <Slider x:Name="IntervalSlider" Classes="aged" Minimum="{Binding EditIntervalMinimum}" Maximum="{Binding EditIntervalMaximum}" TickFrequency="{Binding EditIntervalTickFrequency}" IsSnapToTickEnabled="True" Value="{Binding EditIntervalValue, Mode=TwoWay}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="3">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.count]}"/>
                     <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditCountText}"/>
                   </Grid>
-                  <Slider Classes="aged" Minimum="0" Maximum="999" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditIntervalCount, Mode=TwoWay}"/>
+                  <Slider x:Name="RepeatCountSlider" Classes="aged" Minimum="0" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditIntervalCount, Mode=TwoWay}"/>
                 </StackPanel>
               </Grid>
 

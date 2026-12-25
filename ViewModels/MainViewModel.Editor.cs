@@ -273,14 +273,28 @@ public sealed partial class MainViewModel
     private string _editHours = "12:00";
     public string EditHours { get => _editHours; set { _editHours = value; OnPropertyChanged(); } }
 
+    /// Границы и шаг интервала следуют выбранным единицам. Значение всегда остаётся
+    /// целым на сетке шага и зажимается в допустимый диапазон новой единицы.
+    public int EditIntervalMinimum => 1;
+    public int EditIntervalTickFrequency => 1;
+    public int EditIntervalMaximum => _editIntervalType == "hours" ? 23 : 59;
+    public int EditIntervalCountMaximum => 60;
+
     private string _editIntervalType = "minutes";
     public string EditIntervalType
     {
         get => _editIntervalType;
         set
         {
-            _editIntervalType = value;
+            _editIntervalType = value is "seconds" or "minutes" or "hours" ? value : "minutes";
+            // При переходе, например, «45 минут → Часы» значение становится 23.
+            _editIntervalValue = Math.Clamp(_editIntervalValue, EditIntervalMinimum, EditIntervalMaximum);
             OnPropertyChanged();
+            OnPropertyChanged(nameof(EditIntervalMinimum));
+            OnPropertyChanged(nameof(EditIntervalMaximum));
+            OnPropertyChanged(nameof(EditIntervalTickFrequency));
+            OnPropertyChanged(nameof(EditIntervalValue));
+            OnPropertyChanged(nameof(EditIntervalText));
             OnPropertyChanged(nameof(IntervalUnit));
             OnPropertyChanged(nameof(IsIntervalSeconds));
             OnPropertyChanged(nameof(IsIntervalMinutes));
@@ -294,7 +308,7 @@ public sealed partial class MainViewModel
         get => _editIntervalValue;
         set
         {
-            _editIntervalValue = Math.Clamp(value, 1, 1440);
+            _editIntervalValue = Math.Clamp(value, EditIntervalMinimum, EditIntervalMaximum);
             OnPropertyChanged();
             OnPropertyChanged(nameof(IntervalUnit));
             OnPropertyChanged(nameof(EditIntervalText));
@@ -308,7 +322,7 @@ public sealed partial class MainViewModel
         get => _editIntervalCount;
         set
         {
-            _editIntervalCount = Math.Clamp(value, 0, 999);
+            _editIntervalCount = Math.Clamp(value, 0, EditIntervalCountMaximum);
             OnPropertyChanged();
             OnPropertyChanged(nameof(IntervalCountText));
             OnPropertyChanged(nameof(EditCountText));
@@ -341,10 +355,10 @@ public sealed partial class MainViewModel
     }
 
     public void AdjustInterval(int delta) =>
-        EditIntervalValue = Math.Clamp(EditIntervalValue + delta, 1, 1440);
+        EditIntervalValue = Math.Clamp(EditIntervalValue + delta, EditIntervalMinimum, EditIntervalMaximum);
 
     public void AdjustIntervalCount(int delta) =>
-        EditIntervalCount = Math.Clamp(EditIntervalCount + delta, 0, 999);
+        EditIntervalCount = Math.Clamp(EditIntervalCount + delta, 0, EditIntervalCountMaximum);
 
     /// Русское склонение: (один, два, много).
     private static string Plural(int n, string one, string few, string many)
@@ -463,8 +477,8 @@ public sealed partial class MainViewModel
         // продолжают работать как раньше; новое сохранение из формы записывает явное число.
         task.Reminder.Enabled = EditIntervalCount > 0;
         task.Reminder.IntervalType = EditIntervalType;
-        task.Reminder.IntervalValue = Math.Max(1, EditIntervalValue);
-        task.Reminder.MaxCount = Math.Max(0, EditIntervalCount);
+        task.Reminder.IntervalValue = Math.Clamp(EditIntervalValue, EditIntervalMinimum, EditIntervalMaximum);
+        task.Reminder.MaxCount = Math.Clamp(EditIntervalCount, 0, EditIntervalCountMaximum);
         task.Reminder.Message = voice;
 
         var after = Snapshot(task);
