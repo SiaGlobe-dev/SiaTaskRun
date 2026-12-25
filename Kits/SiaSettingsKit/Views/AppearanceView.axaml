@@ -1,0 +1,257 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SiaSettingsKit"
+             x:Class="SiaSettingsKit.Views.AppearanceView"
+             x:DataType="vm:SettingsViewModel">
+  <UserControl.Styles>
+    <!-- Плитка пресета: своя рамка, выбранная — акцентная. -->
+    <Style Selector="Button.themeTile">
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="MinWidth" Value="150"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    </Style>
+    <Style Selector="Button.themeTile.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+    </Style>
+    <Style Selector="Border.group">
+      <Setter Property="Background" Value="{DynamicResource CardBg}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14"/>
+    </Style>
+    <Style Selector="TextBlock.groupTitle">
+      <Setter Property="FontWeight" Value="Black"/>
+      <Setter Property="Foreground" Value="{DynamicResource HeadingBrush}"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style Selector="TextBlock.roleName">
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="Margin" Value="0,0,0,3"/>
+    </Style>
+    <Style Selector="TextBlock.smallNote">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="12">
+    <TextBlock Text="Оформление" FontWeight="Black" FontSize="{Binding TitleFontSize}"
+               Foreground="{DynamicResource HeadingBrush}"/>
+    <TextBlock Text="Тема задаёт пары «фон + текст» целиком — так интерфейс не станет нечитаемым."
+               FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+
+    <!-- Пресеты: светлая, тёмная, синяя -->
+    <TextBlock Text="ТЕМА" FontWeight="Black" FontSize="{Binding UiFontSize}"
+               Foreground="{DynamicResource HeadingBrush}" Margin="0,4,0,0"/>
+    <WrapPanel Orientation="Horizontal">
+      <Button Classes="themeTile" Margin="0,0,10,8" Command="{Binding ApplyLightThemeCommand}"
+              Classes.selected="{Binding IsLightPreset}">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <Grid Width="26" Height="26" HorizontalAlignment="Center">
+            <Ellipse Width="9" Height="9" Fill="{DynamicResource TextBrush}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Path Data="M13 1 L13 4 M13 22 L13 25 M1 13 L4 13 M22 13 L25 13 M4.6 4.6 L6.7 6.7 M19.3 19.3 L21.4 21.4 M21.4 4.6 L19.3 6.7 M6.7 19.3 L4.6 21.4"
+                  Stroke="{DynamicResource TextBrush}" StrokeThickness="2" StrokeLineCap="Round"/>
+          </Grid>
+          <TextBlock Text="Светлая" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                     HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+        </StackPanel>
+      </Button>
+
+      <Button Classes="themeTile" Margin="0,0,10,8" Command="{Binding ApplyDarkThemeCommand}"
+              Classes.selected="{Binding IsDarkPreset}">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <Path Width="26" Height="26" HorizontalAlignment="Center"
+                Fill="{DynamicResource TextBrush}" Stretch="Uniform"
+                Data="M21 12.8 A9 9 0 1 1 11.2 3 A7 7 0 0 0 21 12.8 Z"/>
+          <TextBlock Text="Тёмная" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                     HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+        </StackPanel>
+      </Button>
+
+      <Button Classes="themeTile" Margin="0,0,10,8" Command="{Binding ApplyBlueThemeCommand}"
+              Classes.selected="{Binding IsBluePreset}">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <Path Width="26" Height="26" HorizontalAlignment="Center" Stretch="Uniform"
+                Fill="{DynamicResource AccentBrush}"
+                Data="M12 2 C12 2 5 10.5 5 15 A7 7 0 0 0 19 15 C19 10.5 12 2 12 2 Z"/>
+          <TextBlock Text="Синяя" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                     HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+        </StackPanel>
+      </Button>
+    </WrapPanel>
+    <TextBlock Text="{Binding ThemeLabel}" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+               Foreground="{DynamicResource TextBrush}"/>
+    <TextBlock Text="{Binding ContrastWarning}" FontSize="{Binding UiFontSize}"
+               Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+               IsVisible="{Binding HasContrastWarning}"/>
+    <TextBlock Text="{Binding ContrastWarning}" FontSize="{Binding UiFontSize}"
+               Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+               IsVisible="{Binding !HasContrastWarning}"/>
+
+    <!-- Предпросмотр: как выглядят роли вместе -->
+    <Border Classes="group" Background="{DynamicResource CardBg}"
+            BorderBrush="{DynamicResource CardBorder}">
+      <StackPanel Spacing="6">
+        <TextBlock Text="ПРЕДПРОСМОТР" FontWeight="Black" FontSize="{Binding UiFontSize}"
+                   Foreground="{DynamicResource HeadingBrush}"/>
+        <TextBlock Text="Заголовок раздела" FontSize="{Binding TitleFontSize}" FontWeight="Black"
+                   Foreground="{DynamicResource HeadingBrush}"/>
+        <TextBlock Text="Основной текст: показания датчика 121 °C" FontSize="{Binding UiFontSize}"
+                   Foreground="{DynamicResource TextBrush}"/>
+        <TextBlock Text="Подпись: этап «Стерилизация» · осталось 00:15" FontSize="{Binding UiFontSize}"
+                   Foreground="{DynamicResource MutedBrush}"/>
+        <TextBlock Text="Акцент: активная вкладка и ссылка" FontSize="{Binding UiFontSize}"
+                   Foreground="{DynamicResource AccentBrush}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+          <Button Classes="primary" Content="Основная" FontSize="{Binding UiFontSize}" Padding="16,8"/>
+          <Button Classes="soft" Content="Вторая" FontSize="{Binding UiFontSize}" Padding="16,8"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Окно и блоки -->
+    <Border Classes="group">
+      <StackPanel Spacing="8">
+        <TextBlock Text="ОКНО И БЛОКИ" Classes="groupTitle" FontSize="{Binding UiFontSize}"/>
+        <WrapPanel Orientation="Horizontal">
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Фон окна" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding BackgroundColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Панель (шапка/меню)" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding PanelBackgroundColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Карточка / поля" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding CardBackgroundColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Рамка блоков" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding CardBorderColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Текст -->
+    <Border Classes="group">
+      <StackPanel Spacing="8">
+        <TextBlock Text="ТЕКСТ" Classes="groupTitle" FontSize="{Binding UiFontSize}"/>
+        <WrapPanel Orientation="Horizontal">
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Основной" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding TextColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Заголовки" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding HeadingColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Подписи" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding MutedTextColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Акцент" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding AccentColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Кнопки -->
+    <Border Classes="group">
+      <StackPanel Spacing="8">
+        <TextBlock Text="КНОПКИ" Classes="groupTitle" FontSize="{Binding UiFontSize}"/>
+        <WrapPanel Orientation="Horizontal">
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Фон кнопки" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding ButtonColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <StackPanel Width="200" Margin="0,0,16,10">
+            <TextBlock Text="Текст кнопки" Classes="roleName" FontSize="{Binding UiFontSize}"/>
+            <ColorPicker Color="{Binding ButtonTextColor, Mode=TwoWay}" IsAlphaEnabled="False"
+                         HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Вид блоков программы -->
+    <Border BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,2,0,0" Padding="0,10,0,0" Margin="0,4,0,0">
+      <StackPanel Spacing="10">
+        <CheckBox Content="Сплошной фон (компактный вид)" IsChecked="{Binding SolidBackground, Mode=TwoWay}"
+                  FontSize="{Binding UiFontSize}" FontWeight="Bold"/>
+        <TextBlock Text="Блоки сливаются с фоном и прижимаются друг к другу. Внутренние отступы остаются — текст не липнет к краю."
+                   Classes="smallNote" FontSize="{Binding UiFontSize}"/>
+
+        <TextBlock Text="{Binding CardBorderText}" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                   Foreground="{DynamicResource TextBrush}"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <Slider Grid.Column="0" Classes="aged" Minimum="0" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                  VerticalAlignment="Center"
+                  Value="{Binding CardBorderThickness, Mode=TwoWay}" Height="42"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Text="Цвет рамки" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                       Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+            <ColorPicker Color="{Binding CardBorderColor, Mode=TwoWay}" IsAlphaEnabled="False" Width="110"/>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{Binding CardRadiusText}" FontSize="{Binding UiFontSize}" FontWeight="Bold"
+                   Foreground="{DynamicResource TextBrush}"/>
+        <Slider Classes="aged" Minimum="0" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True"
+                Value="{Binding CardRadius, Mode=TwoWay}" Height="42"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Размер шрифта: кнопками, как на главной форме -->
+    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" Margin="0,8,0,0">
+      <TextBlock Grid.Column="0" Text="Размер шрифта" FontSize="{Binding UiFontSize}" FontWeight="Black"
+                 Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+      <Button Grid.Column="1" Classes="primary" Content="A−" Command="{Binding FontMinusCommand}"
+              FontSize="{Binding UiFontSize}" Padding="16,8" CornerRadius="10" FontWeight="Black"/>
+      <TextBlock Grid.Column="2" Text="{Binding FontSize, StringFormat={}{0:0}}" FontSize="{Binding UiFontSize}"
+                 FontWeight="Black" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="16,0"/>
+      <Button Grid.Column="3" Classes="primary" Content="A+" Command="{Binding FontPlusCommand}"
+              FontSize="{Binding UiFontSize}" Padding="16,8" CornerRadius="10" FontWeight="Black"/>
+    </Grid>
+
+    <!-- Масштаб: тоже кнопками -->
+    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" Margin="0,4,0,0">
+      <TextBlock Grid.Column="0" Text="Масштаб" FontSize="{Binding UiFontSize}" FontWeight="Black"
+                 Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+      <Button Grid.Column="1" Classes="primary" Content="−" Command="{Binding ZoomMinusCommand}"
+              FontSize="{Binding UiFontSize}" Padding="18,8" CornerRadius="10" FontWeight="Black"/>
+      <TextBlock Grid.Column="2" Text="{Binding ZoomText}" FontSize="{Binding UiFontSize}"
+                 FontWeight="Black" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" Margin="16,0"/>
+      <Button Grid.Column="3" Classes="primary" Content="+" Command="{Binding ZoomPlusCommand}"
+              FontSize="{Binding UiFontSize}" Padding="18,8" CornerRadius="10" FontWeight="Black"/>
+    </Grid>
+
+    <Button Classes="soft" Content="Сбросить оформление" Command="{Binding ResetAppearanceCommand}"
+            FontSize="{Binding UiFontSize}" Padding="18,10" CornerRadius="10" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+
+    <!-- Памятка: кит общий, перед публикацией программы оформление проверяем глазами -->
+    <TextBlock Classes="smallNote" FontSize="{Binding UiFontSize}" Margin="0,6,0,0"
+               Text="Перед публикацией программы проверить оформление во ВСЕХ темах: окно программы, вкладки, таблицы, диалоги. Кит общий — после его правки пересобираются все программы семейства."/>
+    <TextBlock Text="{Binding Note}" FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+  </StackPanel>
+</UserControl>

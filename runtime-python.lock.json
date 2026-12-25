@@ -1,0 +1,46 @@
+{
+  "format": "sia.taskrun.runtime/1",
+  "kit_version": "3.14.5+torch2.12.1+cpu",
+  "archive": "taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip",
+  "size": 161594025,
+  "archive_sha256": "15b43f32f1e0d31e3b9f04b8670807aec5e7f94d0d17da0126855c6644eb3e6b",
+  "page": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5",
+  "note": "Python и зависимости голоса — отдельный комплект GitHub Release SiaTaskRun; запасной склад — siaplc.ru/kits. В ZIP программы Python нет. Голосовые модели качаются отдельно через SileroModelStore по manifests из kits/silero.",
+  "expected": [
+    "python/python.exe",
+    "python/pythonw.exe",
+    "python/Lib/site-packages/silero_tts/silero_tts.py",
+    "python/Lib/site-packages/torch/__init__.py",
+    "python/Lib/site-packages/numpy/__init__.py"
+  ],
+  "parts": [
+    {
+      "name": "taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.001",
+      "size": 50331648,
+      "sha256": "b51aa30f97881e62c719d4b64552f6c328b59a79ce8124be4aff21c348d46d68",
+      "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/download/runtime-python-3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.001",
+      "fallback_url": "https://siaplc.ru/kits/taskrun-python/3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.001"
+    },
+    {
+      "name": "taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.002",
+      "size": 50331648,
+      "sha256": "04bc61d318b909fec316579eaf55d89cde88a70334c1321af02bd889930d8462",
+      "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/download/runtime-python-3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.002",
+      "fallback_url": "https://siaplc.ru/kits/taskrun-python/3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.002"
+    },
+    {
+      "name": "taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.003",
+      "size": 50331648,
+      "sha256": "9c44f508cb87b460f9a2e3c64a4adea87529af47525f3a8090eafe25d94ddf1d",
+      "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/download/runtime-python-3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.003",
+      "fallback_url": "https://siaplc.ru/kits/taskrun-python/3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.003"
+    },
+    {
+      "name": "taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.004",
+      "size": 10599081,
+      "sha256": "6e21cb47a8ac8f52c9848cf219bfd7526e9d77f12ba325332d26082b72899f54",
+      "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/download/runtime-python-3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.004",
+      "fallback_url": "https://siaplc.ru/kits/taskrun-python/3.14.5/taskrun-python-3.14.5-torch2.12.1-cpu-win64.zip.004"
+    }
+  ]
+}

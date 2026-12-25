@@ -1,0 +1,192 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:SiaTaskRun.Controls"
+        xmlns:views="using:SiaTaskRun.Views"
+        x:Class="SiaTaskRun.MainWindow"
+        Title="{Binding Loc[app.title]}"
+        Width="1420" Height="860" MinWidth="1000" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="58"
+        TransparencyLevelHint="None" Background="{DynamicResource FlBgBrush}"
+        FontFamily="{DynamicResource FlUiFont}" FontSize="16">
+
+  <LayoutTransformControl x:Name="UiScaleHost">
+    <Border Background="{DynamicResource FlAccentBrush}" CornerRadius="0" Padding="1.5" ClipToBounds="True">
+      <Border Background="{DynamicResource FlBgBrush}" CornerRadius="0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource FlBgBrush}">
+
+          <!-- Стандарт №2: собственная шапка; языки, три темы, обновление, настройки и системные кнопки. -->
+          <Border x:Name="HeaderBar" Grid.Row="0" Height="58" Background="{DynamicResource FlHeaderBrush}"
+                  BorderBrush="{DynamicResource FlLineBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto,*" Margin="8,0,0,0">
+              <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="6,0,0,0" VerticalAlignment="Center">
+                <Border Width="32" Height="32" Background="{DynamicResource FlAccentBrush}"
+                        CornerRadius="{DynamicResource FlButtonRadius}" VerticalAlignment="Center">
+                  <views:StandardGlyph Key="check" Width="24" Height="24" Stroke="{DynamicResource FlLogoFgBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="{Binding Loc[app.name]}" FontSize="19" FontWeight="Bold"
+                           Foreground="{DynamicResource FlHeaderTextBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Loc[app.subtitle]}" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{DynamicResource FlHeaderTextBrush}" Opacity="0.86" VerticalAlignment="Center"/>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Border Background="{DynamicResource FlPanelAltBrush}" BorderBrush="{DynamicResource FlLineBrush}"
+                        BorderThickness="1" CornerRadius="{DynamicResource FlButtonRadius}" Padding="4,2">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="LangRuButton" Classes="langBtn" Content="RU" Click="OnLangClick" Tag="ru" ToolTip.Tip="{Binding Loc[lang.ru_tip]}"/>
+                    <Button x:Name="LangEnButton" Classes="langBtn" Content="EN" Click="OnLangClick" Tag="en" ToolTip.Tip="{Binding Loc[lang.en_tip]}"/>
+                    <Button x:Name="LangZhButton" Classes="langBtn" Content="ZH" Click="OnLangClick" Tag="zh" ToolTip.Tip="{Binding Loc[lang.zh_tip]}"/>
+                  </StackPanel>
+                </Border>
+                <Border Width="1" Height="24" Background="{DynamicResource FlLineBrush}" Margin="4,0"/>
+                <Button x:Name="ThemeLumaButton" Classes="themeBtn" Click="OnThemeClick" Tag="luma-1" ToolTip.Tip="{Binding Loc[theme.luma_tip]}"/>
+                <Button x:Name="ThemeVectraButton" Classes="themeBtn" Click="OnThemeClick" Tag="vectra-9" ToolTip.Tip="{Binding Loc[theme.vectra_tip]}"/>
+                <Button x:Name="ThemeKiberButton" Classes="themeBtn" Click="OnThemeClick" Tag="kiber-7" ToolTip.Tip="{Binding Loc[theme.kiber_tip]}"/>
+              </StackPanel>
+
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="UpdateButton" Classes="headerIcon" Click="OnUpdateClick" ToolTip.Tip="{Binding Loc[header.update_tip]}" VerticalAlignment="Center">
+                  <views:StandardGlyph Key="update" Width="24" Height="24" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+                </Button>
+                <Button x:Name="SettingsButton" Classes="headerIcon" Click="OnSettingsClick" ToolTip.Tip="{Binding Loc[header.settings_tip]}" Margin="0,0,10,0" VerticalAlignment="Center">
+                  <views:StandardGlyph Key="settings" Width="24" Height="24" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+                </Button>
+                <Button x:Name="VoiceSettingsButton" Classes="voiceBtn" Click="OnVoiceClick" Content="{Binding Loc[header.voice]}" ToolTip.Tip="{Binding Loc[header.voice_tip]}" VerticalAlignment="Center"/>
+                <Button Classes="sysBtn" Click="OnMinimizeClick" ToolTip.Tip="{Binding Loc[window.minimize]}">
+                  <Viewbox Width="17" Height="17">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="M5 18h14" Stroke="{DynamicResource FlHeaderTextBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" Fill="Transparent"/>
+                    </Canvas>
+                  </Viewbox>
+                </Button>
+                <Button x:Name="MaxButton" Classes="sysBtn" Click="OnMaximizeClick">
+                  <views:StandardGlyph x:Name="MaxIcon" Key="maximize" Width="17" Height="17" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+                </Button>
+                <Button Classes="sysBtn close" Click="OnCloseClick" ToolTip.Tip="{Binding Loc[window.close]}">
+                  <views:StandardGlyph Key="close" Width="20" Height="20" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="22,18,22,24" Spacing="16">
+
+              <controls:ThemeCard Classes="card" Padding="24,20">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                  <StackPanel Spacing="6" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Text="{Binding Loc[main.hero_title]}" FontSize="30" FontWeight="Bold"
+                               Foreground="{DynamicResource FlTextBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Loc[main.hero_lead]}" FontSize="16" LineHeight="24"
+                               Foreground="{DynamicResource FlTextBrush}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding CounterText}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource FlAccentBrush}" Margin="0,4,0,0"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center" MinWidth="210">
+                    <Button Classes="primary" Click="OnAddTask" Content="{Binding Loc[main.add]}"
+                            Height="44" FontSize="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                    <Button Classes="ghost" Click="OnJournalClick" Content="{Binding Loc[main.journal]}"
+                            Height="40" FontSize="16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                  </StackPanel>
+                </Grid>
+              </controls:ThemeCard>
+
+              <TextBlock Text="{Binding Loc[main.tasks_title]}" FontSize="20" FontWeight="Bold"
+                         Foreground="{DynamicResource FlTextBrush}"/>
+
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="10"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <controls:ThemeCard Classes="card" Padding="16,13">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <Border Grid.Column="0" Width="52" Height="52" Background="{DynamicResource FlAccentBrush}"
+                                CornerRadius="{DynamicResource FlButtonRadius}" VerticalAlignment="Top">
+                          <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="24" Height="24">
+                              <Path Data="{Binding IconGeometry}" Stroke="{DynamicResource FlLogoFgBrush}" StrokeThickness="1.75"
+                                    StrokeLineCap="Round" StrokeJoin="Round" Fill="Transparent"/>
+                            </Canvas>
+                          </Viewbox>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Bold"
+                                     Foreground="{DynamicResource FlTextBrush}" TextWrapping="Wrap"/>
+                          <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding TimeLabel}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource FlAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding WhenLabel}" FontSize="16" Foreground="{DynamicResource FlTextBrush}"
+                                       TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding StatusText}" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource FlAccentBrush}" VerticalAlignment="Center"/>
+                          </WrapPanel>
+                          <TextBlock Text="{Binding Countdown}" FontSize="16" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource FlTextBrush}" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding ReminderLine}" FontSize="15" Foreground="{DynamicResource FlTextBrush}"
+                                     TextWrapping="Wrap" IsVisible="{Binding Task.Reminder.Enabled}"/>
+                          <TextBlock Text="{Binding FilesLine}" FontSize="15" Foreground="{DynamicResource FlTextBrush}"
+                                     TextWrapping="Wrap" IsVisible="{Binding HasFiles}"/>
+                          <TextBlock Text="{Binding LastMessage}" FontSize="15" Foreground="{DynamicResource FlTextBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="8" HorizontalAlignment="Right">
+                          <CheckBox Content="{Binding Loc[main.enabled]}" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                    FontSize="15" HorizontalAlignment="Right"/>
+                          <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Classes="primary" Content="{Binding Loc[main.run]}" Click="OnRunRow"
+                                    FontSize="14" Padding="11,6" MinHeight="34" Margin="0,0,6,6"
+                                    ToolTip.Tip="{Binding Loc[main.run_tip]}"/>
+                            <Button Classes="ghost" Content="{Binding Loc[main.edit]}" Click="OnEditRow"
+                                    FontSize="14" Padding="11,6" MinHeight="34" Margin="0,0,6,6"
+                                    ToolTip.Tip="{Binding Loc[main.edit_tip]}"/>
+                            <Button Classes="ghost" Content="{Binding Loc[main.reset_plan]}" Click="OnResetPlan"
+                                    IsVisible="{Binding ShowPlanReset}" FontSize="14" Padding="11,6" MinHeight="34" Margin="0,0,6,6"
+                                    ToolTip.Tip="{Binding Loc[main.reset_tip]}"/>
+                            <Button Classes="ghost" Content="{Binding Loc[main.delete]}" Click="OnDeleteRow"
+                                    FontSize="14" Padding="11,6" MinHeight="34" Margin="0,0,6,6"
+                                    ToolTip.Tip="{Binding Loc[main.delete_tip]}"/>
+                          </WrapPanel>
+                        </StackPanel>
+                      </Grid>
+                    </controls:ThemeCard>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border Grid.Row="2" MinHeight="44" Background="{DynamicResource FlHeaderBrush}"
+                  BorderBrush="{DynamicResource FlLineBrush}" BorderThickness="0,1,0,0" Padding="14,6">
+            <Grid ColumnDefinitions="*,Auto">
+              <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Loc[footer.brand]}" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock Text="·" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" Margin="6,0" VerticalAlignment="Center"/>
+                <Button Classes="link" Click="OnOpenSiteClick" Content="{Binding Loc[footer.website]}" FontSize="16" VerticalAlignment="Center"/>
+                <TextBlock Text="·" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" Margin="6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Loc[footer.developer]}" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" VerticalAlignment="Center"/>
+                <TextBlock Text="·" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" Margin="6,0" VerticalAlignment="Center"/>
+                <Button Classes="link" Click="OnOpenAuthorClick" Content="https://vk.ru/siaplc" FontSize="16" VerticalAlignment="Center"/>
+                <TextBlock Text="·" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" Margin="6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Loc[footer.license]}" Foreground="{DynamicResource FlHeaderTextBrush}" FontSize="16" VerticalAlignment="Center"/>
+              </WrapPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="18,0,0,0">
+                <Ellipse x:Name="PipeDot" Classes="pipeDot"/>
+                <TextBlock x:Name="PipeStatusText" FontFamily="{DynamicResource FlMonoFont}" FontSize="12.5"
+                           Foreground="{DynamicResource FlTextBrush}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                <TextBlock Text="•" FontSize="12.5" Foreground="{DynamicResource FlMutedBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding FooterVersionText}" Foreground="{DynamicResource FlHeaderTextBrush}"
+                           FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+    </Border>
+  </LayoutTransformControl>
+</Window>

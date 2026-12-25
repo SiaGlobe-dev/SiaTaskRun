@@ -1,0 +1,85 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-XML-PROJECT -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Authors>Elena Me (https://vk.ru/siaplc)</Authors>
+    <Company>SiaGlobe (https://siaplc.ru)</Company>
+    <Copyright>SiaGlobe © 2026 · Сайт: https://siaplc.ru · Разработчик: Elena Me · https://vk.ru/siaplc · Лицензия: MIT</Copyright>
+    <PackageProjectUrl>https://siaplc.ru</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Version>1.4.134</Version>
+    <FileVersion>1.4.134</FileVersion>
+    <AssemblyVersion>1.4.134</AssemblyVersion>
+    <Product>SiaTaskRun</Product>
+    <FileDescription>SiaTaskRun — напоминания</FileDescription>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SiaTaskRun</AssemblyName>
+    <RootNamespace>SiaTaskRun</RootNamespace>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- Версия живёт здесь и зашивается в EXE при сборке.
+       В config.json её больше нет: имя и версию программа читает из своего exe. -->
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DefineConstants>$(DefineConstants);RELEASE_BUILD</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Kits\ — отдельные проекты-библиотеки. Их исходники не должны попадать в основную сборку
+       через стандартное рекурсивное включение файлов проекта. -->
+  <ItemGroup>
+    <Compile Remove="Kits\**\*.cs" />
+    <EmbeddedResource Remove="Kits\**\*" />
+    <AvaloniaResource Remove="Kits\**\*.axaml" />
+    <AvaloniaXaml Remove="Kits\**\*.axaml" />
+    <Content Remove="Kits\**\*" />
+    <None Remove="Kits\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Движок озвучки Silero остаётся доменной зависимостью; его старое окно в новую оболочку не выводится. -->
+    <!-- В рабочем контуре SiaGlobe берём общий кит из SiaKitsLab. В публичном репозитории
+         исходники китов лежат рядом в Kits\, поэтому отдельный клон собирается без соседних папок. -->
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj"
+                      Condition="Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj')" />
+    <ProjectReference Include="Kits\SiaSileroKit\SiaSileroKit.csproj"
+                      Condition="!Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\icon.ico" />
+    <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="themes\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Python и голосовые модели в ZIP не входят: их отдельные комплекты Sia Store
+         скачивает VoiceRuntimeStore / SileroModelStore при первом запуске. -->
+    <Content Include="runtime-python.lock.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Явные скрипты заданий и справка к балансу: не тащим случайный __pycache__ из рабочей папки. -->
+    <None Update="scripts\balance.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="scripts\balance_polza.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="scripts\ru_num.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="scripts\README-BALANCE-DEEPSEEK.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Публичный клон: движок Silero едет рядом с EXE без внутреннего build.json. -->
+    <Content Include="Kits\SiaSileroKit\assets\Engine\**\*"
+             Link="voice\Engine\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="!Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\assets\Engine')" />
+  </ItemGroup>
+  <Target Name="RemovePdbAfterPublish" AfterTargets="Publish">
+    <ItemGroup><PdbFilesToDelete Include="$(PublishDir)**\*.pdb" /></ItemGroup>
+    <Delete Files="@(PdbFilesToDelete)" />
+  </Target>
+</Project>

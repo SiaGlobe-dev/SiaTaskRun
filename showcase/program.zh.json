@@ -1,0 +1,14 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaTaskRun",
+  "lang": "zh",
+  "title": "SiaTaskRun — 提醒与待办事项",
+  "summary": "任务、日程、重复与 Silero 语音播报调度器。标准 SiaGlobe 外壳：LUMA-1、VECTRA-9、KIBER-7，RU/EN/ZH，紧凑的 Slider.aged 编辑器、托盘与本地 IPC。",
+  "description": [
+    {"title": "任务与日程", "text": "支持每天、每周、周期、开机时或仅按钮运行。重复间隔可用秒、分钟或小时；重复次数为 0 表示不重复。"},
+    {"title": "语音、命令与通知", "text": "首次运行及所有重复都使用同一段语音文本；音量为 0% 时关闭语音。每个任务可配置链接、Windows 命令、文件、快捷方式、横幅缩放及显示时间。"},
+    {"title": "符合标准的编辑器", "text": "单一紧凑平面配细分割线。所有数值调节均为按步进吸附的 Slider.aged，复选框符合标准，图标为标准 №1 的单色轮廓，不提供颜色选择或多余字段。"},
+    {"title": "三套主题与三种语言", "text": "自有标题栏和页脚，直角窗口配强调色边框，VECTRA-9 带 HUD 边角。非模态 940×712 设置窗口与实时 IPC \\\\.\\pipe\\sia.taskrun，支持启动和停止任务。"}
+  ],
+  "tags": ["Windows", "提醒", "任务", "Silero", "托盘", "Avalonia", "标准"]
+}

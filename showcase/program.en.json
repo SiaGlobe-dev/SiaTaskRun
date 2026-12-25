@@ -1,0 +1,14 @@
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaTaskRun",
+  "lang": "en",
+  "title": "SiaTaskRun — reminders and tasks",
+  "summary": "A scheduler for tasks, schedules, repeats and Silero speech. Standard SiaGlobe shell: LUMA-1, VECTRA-9 and KIBER-7, RU/EN/ZH, a compact Slider.aged editor, tray and local IPC.",
+  "description": [
+    {"title": "Tasks and schedules", "text": "Every day, weekly, a period, at PC startup or button only. Repeats use seconds, minutes or hours; a count of 0 means no repeats."},
+    {"title": "Voice, commands and banners", "text": "The speech text is used for the first run and every repeat. A volume of 0% disables voice. Links, Windows commands, files, shortcuts, banner scale and display time are configured per task."},
+    {"title": "Standard editor", "text": "One compact plane with thin separators. Every numeric control is a step-snapped Slider.aged, checkboxes are canonical, icons are monochrome outlines from Standard #1, with no colour selection or extra fields."},
+    {"title": "Three themes and three languages", "text": "Own header and footer, rectangular windows with an accent frame, VECTRA-9 HUD corners. Non-modal 940×712 settings and live IPC \\\\.\\pipe\\sia.taskrun with task start and stop commands."}
+  ],
+  "tags": ["Windows", "reminders", "tasks", "Silero", "tray", "Avalonia", "standard"]
+}

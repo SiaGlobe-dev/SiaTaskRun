@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SiaSettingsKit"
+             x:Class="SiaSettingsKit.Views.UpdateView"
+             x:DataType="vm:SettingsViewModel">
+  <StackPanel Spacing="14">
+    <TextBlock Text="Обновление" FontWeight="Black" FontSize="{Binding TitleFontSize}" Foreground="{DynamicResource HeadingBrush}"/>
+
+    <StackPanel Orientation="Horizontal" Spacing="26">
+      <CheckBox Content="Автообновление (проверять при запуске)" IsChecked="{Binding AutoUpdate, Mode=TwoWay}"
+                FontSize="{Binding UiFontSize}" FontWeight="Bold"/>
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0">
+      <Button Classes="primary" Content="Проверить обновление" Command="{Binding CheckUpdatesCommand}"
+              FontSize="{Binding UiFontSize}" FontWeight="Black" Padding="24,14" CornerRadius="10"/>
+      <Button Classes="primary" Content="Запустить SiaUpdater" Command="{Binding RunUpdaterCommand}"
+              FontSize="{Binding UiFontSize}" FontWeight="Black" Padding="24,14" CornerRadius="10"/>
+    </StackPanel>
+
+    <TextBlock Text="Проверку выполняет SiaUpdater — он сам скачает и установит."
+               FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+
+    <!-- Как должно быть: правило контура. Ссылки — на регламент, директивы и фишки,
+         чтобы не пересказывать правило по памяти и было куда показать. -->
+    <Border Background="{DynamicResource CardBg}" BorderBrush="{DynamicResource CardBorder}"
+            BorderThickness="{DynamicResource CardStroke}" CornerRadius="{DynamicResource CardRadius}"
+            Padding="16,12">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Как должно быть" FontWeight="Black" FontSize="{Binding UiFontSize}"
+                   Foreground="{DynamicResource HeadingBrush}"/>
+
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• Программа сама ничего не скачивает — только зовёт SiaUpdater.exe рядом с собой; если файла нет, кладёт его из магазина."/>
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• «Автообновление» включено: тихая проверка через 5–10 секунд после показа окна (--check … --auto). Окно — только если обновление есть."/>
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• Выключено: проверки нет, в журнал программы пишется строка «проверки нет»."/>
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• Тумблер включили и сохранили — проверка сразу, без перезапуска программы."/>
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• Кнопка «Проверить обновление» — тот же --check, но с --show: окно видно, даже когда версия последняя."/>
+        <TextBlock FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"
+                   Text="• Итог проверки — в журнале SiaUpdater; строки «обновление: …» — в журнале программы."/>
+
+        <TextBlock FontSize="{Binding UiFontSize}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"
+                   TextWrapping="Wrap" Margin="0,4,0,0"
+                   Text="Основание: регламент AGENTS.md → «ОБНОВЛЕНИЕ В КОДЕ — КОРОТКО»; директивы 19 (единый контур SiaUpdater) и 23 (SiaUpdater всегда рядом); фишки №50 «Кнопка „Обновить“ — SiaUpdater с --show, старт — молча» и №395 «SiaTaskClock: проверка обновления при старте и SiaUpdater.exe в архиве»."/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Text="{Binding Note}" FontSize="{Binding UiFontSize}" Foreground="{DynamicResource TextBrush}" TextWrapping="Wrap"/>
+  </StackPanel>
+</UserControl>

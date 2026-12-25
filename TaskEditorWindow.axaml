@@ -1,0 +1,237 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:SiaTaskRun.Controls"
+        xmlns:views="using:SiaTaskRun.Views"
+        x:Class="SiaTaskRun.TaskEditorWindow"
+        Title="{Binding EditorTitle}"
+        Width="1120" Height="900" MinWidth="900" MinHeight="640" ShowInTaskbar="True"
+        WindowStartupLocation="CenterScreen" WindowDecorations="None" TransparencyLevelHint="Transparent"
+        Background="Transparent" FontFamily="{DynamicResource FlUiFont}" FontSize="16">
+  <Window.Styles>
+    <Style Selector="Button.winBtn">
+      <Setter Property="Width" Value="46"/><Setter Property="Height" Value="50"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.winBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FlPanelAltBrush}"/>
+    </Style>
+    <Style Selector="Button.winBtn.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FlAlarmBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{DynamicResource FlTextBrush}"/>
+    </Style>
+    <Style Selector="TextBlock.valueText">
+      <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Foreground" Value="{DynamicResource FlAccentBrush}"/>
+    </Style>
+    <Style Selector="Button.compact">
+      <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="12,6"/><Setter Property="MinHeight" Value="34"/>
+    </Style>
+  </Window.Styles>
+
+  <Border Background="{DynamicResource FlAccentBrush}" CornerRadius="0" Padding="1.5" ClipToBounds="True">
+    <Border Background="{DynamicResource FlBgBrush}" CornerRadius="0" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border x:Name="TitleBar" Grid.Row="0" Height="56" Background="{DynamicResource FlHeaderBrush}"
+                BorderBrush="{DynamicResource FlLineBrush}" BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0,0,0" VerticalAlignment="Center">
+              <Border Width="28" Height="28" Background="{DynamicResource FlAccentBrush}" CornerRadius="{DynamicResource FlButtonRadius}" VerticalAlignment="Center">
+                <views:StandardGlyph Key="file" Width="20" Height="20" Stroke="{DynamicResource FlLogoFgBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Text="{Binding EditorTitle}" FontSize="18" FontWeight="Bold"
+                         Foreground="{DynamicResource FlHeaderTextBrush}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Classes="winBtn" Click="OnMinimizeClick" ToolTip.Tip="{Binding Loc[window.minimize]}">
+                <Viewbox Width="17" Height="17">
+                  <Canvas Width="24" Height="24">
+                    <Path Data="M5 18h14" Stroke="{DynamicResource FlHeaderTextBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" Fill="Transparent"/>
+                  </Canvas>
+                </Viewbox>
+              </Button>
+              <Button Classes="winBtn" Click="OnMaximizeClick" ToolTip.Tip="{Binding Loc[window.maximize]}">
+                <views:StandardGlyph Key="maximize" Width="17" Height="17" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+              </Button>
+              <Button Classes="winBtn close" Click="OnCloseClick" ToolTip.Tip="{Binding Loc[window.close]}">
+                <views:StandardGlyph Key="close" Width="20" Height="20" Stroke="{DynamicResource FlHeaderTextBrush}"/>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="EditorScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <controls:ThemeCard Classes="card" Margin="18,16,18,18" Padding="22,16,22,18">
+            <StackPanel Spacing="8">
+
+              <!-- Группа 1. Суть дела и озвучка -->
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.name]}"/>
+              <TextBox Text="{Binding EditTitle, Mode=TwoWay}" Height="38" FontSize="16" MaxLength="200"/>
+
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.voice]}"/>
+              <TextBox Text="{Binding EditVoice, Mode=TwoWay}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="68" MaxHeight="110" FontSize="16"/>
+
+              <Grid x:Name="EditorBottom" ColumnDefinitions="*,Auto">
+                <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.volume]}"/>
+                <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditVolumeText}"/>
+              </Grid>
+              <Slider Classes="aged" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding EditVolume, Mode=TwoWay}"/>
+
+              <Border Height="1" Background="{DynamicResource FlLineBrush}" Margin="0,6"/>
+
+              <!-- Группа 2. Действия при запуске -->
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.icon]}"/>
+              <WrapPanel x:Name="IconPanel" Orientation="Horizontal"/>
+
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.url]}"/>
+              <TextBox Text="{Binding EditUrl, Mode=TwoWay}" Height="38" FontSize="16"/>
+
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.command]}"/>
+              <TextBox Text="{Binding EditCommand, Mode=TwoWay}" Height="38" FontSize="16"/>
+
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.timeout]}"/>
+                <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditTimeoutText}"/>
+              </Grid>
+              <Slider Classes="aged" Minimum="5" Maximum="120" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding EditTimeout, Mode=TwoWay}"/>
+
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.files]}"/>
+              <Border Background="{DynamicResource FlPanelAltBrush}" BorderBrush="{DynamicResource FlLineBrush}"
+                      BorderThickness="1" CornerRadius="{DynamicResource FlButtonRadius}" Padding="8,5" MinHeight="38">
+                <ScrollViewer MaxHeight="92" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <ItemsControl ItemsSource="{Binding EditFiles}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="2,1">
+                          <TextBlock Text="{Binding Path}" FontSize="15" Foreground="{DynamicResource FlTextBrush}"
+                                     TextWrapping="Wrap" VerticalAlignment="Center"/>
+                          <Button Grid.Column="1" Classes="ghost" Click="OnRemoveFile" Tag="{Binding}"
+                                  Padding="7,4" MinHeight="30" ToolTip.Tip="{Binding Loc[editor.remove_file_tip]}">
+                            <views:StandardGlyph Key="close" Width="15" Height="15" Stroke="{DynamicResource FlTextBrush}"/>
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button Classes="primary compact" Click="OnPickFile" Content="{Binding Loc[editor.add_file]}"/>
+                <Button Classes="ghost compact" Click="OnTestFiles" Content="{Binding Loc[editor.test_launch]}"/>
+              </StackPanel>
+
+              <Border Height="1" Background="{DynamicResource FlLineBrush}" Margin="0,6"/>
+
+              <!-- Группа 3. Расписание и повторы -->
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.when]}"/>
+              <WrapPanel Orientation="Horizontal">
+                <Button x:Name="ModeDailyButton" Classes="compact" Click="OnModeClick" Tag="daily" Content="{Binding Loc[editor.mode.daily]}" Margin="0,0,6,6"/>
+                <Button x:Name="ModeWeeklyButton" Classes="compact" Click="OnModeClick" Tag="weekly" Content="{Binding Loc[editor.mode.weekly]}" Margin="0,0,6,6"/>
+                <Button x:Name="ModePeriodButton" Classes="compact" Click="OnModeClick" Tag="complex_schedule" Content="{Binding Loc[editor.mode.period]}" Margin="0,0,6,6"/>
+                <Button x:Name="ModeBootButton" Classes="compact" Click="OnModeClick" Tag="boot" Content="{Binding Loc[editor.mode.boot]}" Margin="0,0,6,6"/>
+                <Button x:Name="ModeManualButton" Classes="compact" Click="OnModeClick" Tag="manual" Content="{Binding Loc[editor.mode.manual]}" Margin="0,0,6,6"/>
+              </WrapPanel>
+
+              <StackPanel x:Name="DailyFields" Spacing="5" IsVisible="{Binding IsDaily}">
+                <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.time]}"/>
+                <TextBox Text="{Binding EditTime, Mode=TwoWay}" Width="150" Height="36" HorizontalAlignment="Left" FontSize="16"/>
+              </StackPanel>
+              <StackPanel x:Name="WeeklyFields" Spacing="7" IsVisible="{Binding IsWeekly}">
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.time]}"/>
+                    <TextBox Text="{Binding EditTime, Mode=TwoWay}" Width="150" Height="36" FontSize="16"/>
+                  </StackPanel>
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.when]}"/>
+                    <StackPanel x:Name="DayPanel" Orientation="Horizontal"/>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="PeriodFields" Spacing="8" IsVisible="{Binding IsPeriod}">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                  <StackPanel Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.start_day]}"/>
+                      <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditStartDayText}"/>
+                    </Grid>
+                    <Slider Classes="aged" Minimum="1" Maximum="31" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditStartDay, Mode=TwoWay}"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="3">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.end_day]}"/>
+                      <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditEndDayText}"/>
+                    </Grid>
+                    <Slider Classes="aged" Minimum="1" Maximum="31" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditEndDay, Mode=TwoWay}"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.hours]}"/>
+                <TextBox Text="{Binding EditHours, Mode=TwoWay}" Height="36" FontSize="16"/>
+              </StackPanel>
+
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.repeat_unit]}" Margin="0,4,0,0"/>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="UnitSecondsButton" Classes="compact" Click="OnUnitClick" Tag="seconds" Content="{Binding Loc[editor.unit.seconds]}"/>
+                <Button x:Name="UnitMinutesButton" Classes="compact" Click="OnUnitClick" Tag="minutes" Content="{Binding Loc[editor.unit.minutes]}"/>
+                <Button x:Name="UnitHoursButton" Classes="compact" Click="OnUnitClick" Tag="hours" Content="{Binding Loc[editor.unit.hours]}"/>
+              </StackPanel>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                <StackPanel Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.interval]}"/>
+                    <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditIntervalText}"/>
+                  </Grid>
+                  <Slider Classes="aged" Minimum="1" Maximum="1440" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditIntervalValue, Mode=TwoWay}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.count]}"/>
+                    <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditCountText}"/>
+                  </Grid>
+                  <Slider Classes="aged" Minimum="0" Maximum="999" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditIntervalCount, Mode=TwoWay}"/>
+                </StackPanel>
+              </Grid>
+
+              <Border Height="1" Background="{DynamicResource FlLineBrush}" Margin="0,6"/>
+
+              <!-- Группа 4. Всплывающая плашка уведомления -->
+              <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.toast]}"/>
+              <CheckBox Content="{Binding Loc[editor.show_toast]}" IsChecked="{Binding EditStdNotify, Mode=TwoWay}" FontSize="16"/>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="18" IsEnabled="{Binding EditStdNotify}">
+                <StackPanel Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.toast_scale]}"/>
+                    <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditToastScaleText}"/>
+                  </Grid>
+                  <Slider Classes="aged" Minimum="0.6" Maximum="2.5" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding EditToastScale, Mode=TwoWay}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="3">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="fieldLabel" Text="{Binding Loc[editor.toast_time]}"/>
+                    <TextBlock Grid.Column="1" Classes="valueText" Text="{Binding EditToastSecondsText}"/>
+                  </Grid>
+                  <Slider Classes="aged" Minimum="1" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding EditToastSeconds, Mode=TwoWay}"/>
+                </StackPanel>
+              </Grid>
+
+              <Border Height="1" Background="{DynamicResource FlLineBrush}" Margin="0,6"/>
+
+              <!-- Нижняя панель формы -->
+              <Grid ColumnDefinitions="*,Auto">
+                <CheckBox Content="{Binding Loc[editor.enabled]}" IsChecked="{Binding EditEnabled, Mode=TwoWay}" FontSize="16" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                  <Button Classes="ghost compact" Click="OnCancel" Content="{Binding Loc[editor.cancel]}" MinWidth="120" Height="40"/>
+                  <Button Classes="primary compact" Click="OnSave" Content="{Binding Loc[editor.save]}" MinWidth="140" Height="40"/>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </controls:ThemeCard>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Border>
+</Window>

@@ -1,0 +1,85 @@
+# SiaTaskRun — .NET 10 / C# / Avalonia
+bin/
+obj/
+publish/
+publish-debug/
+artifacts/
+TestResults/
+*.pdb
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+.vscode/
+
+# Built binaries and bundled native libraries (produced by SiaPublish)
+*.exe
+*.dll
+*.nupkg
+*.snupkg
+*.so
+*.dylib
+*.deps.json
+*.runtimeconfig.json
+SiaTaskRun_zip/
+
+# Internal SiaGlobe build contract and machine-specific build paths
+build.json
+Directory.Build.props
+
+# Local program data, task lists and logs (may contain real addresses and names)
+config.json
+tasks.json
+ui.json
+shell.json
+*.config.json
+*.log
+*.log.*
+*.bak
+*.tmp
+cache/
+voice/
+_private/
+temp/
+logs/
+log/
+
+# Downloaded runtime and partial kits are never stored in git
+python/
+.voice-runtime.partial/
+python.old-*/
+*.pt
+*.pyc
+__pycache__/
+
+# Secrets and local configuration that must not reach GitHub
+appsettings*.json
+secrets.json
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.userprefs
+
+# Patch debris and editor temp files
+*.orig
+*.rej
+*.swp
+*~
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Internal documentation is not published.
+docs/
+**/docs/
+HANDOFF.md
+**/HANDOFF.md
+
+# ZIP archives live in GitHub Releases and Sia Store, not in source.
+*.zip
