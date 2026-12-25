@@ -9,9 +9,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>1.4.134</Version>
-    <FileVersion>1.4.134</FileVersion>
-    <AssemblyVersion>1.4.134</AssemblyVersion>
+    <Version>1.4.135</Version>
+    <FileVersion>1.4.135</FileVersion>
+    <AssemblyVersion>1.4.135</AssemblyVersion>
     <Product>SiaTaskRun</Product>
     <FileDescription>SiaTaskRun — напоминания</FileDescription>
     <LangVersion>latest</LangVersion>
