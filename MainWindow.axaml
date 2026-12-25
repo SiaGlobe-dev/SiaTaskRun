@@ -103,7 +103,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <controls:ThemeCard Classes="card" Padding="16,13">
+                    <controls:ThemeCard Classes="card task-card" Padding="16,13" DoubleTapped="OnTaskCardDoubleTapped">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
                         <Border Grid.Column="0" Width="52" Height="52" Background="{DynamicResource FlAccentBrush}"
                                 CornerRadius="{DynamicResource FlButtonRadius}" VerticalAlignment="Top">

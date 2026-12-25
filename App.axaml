@@ -45,6 +45,14 @@
       <Setter Property="Accent" Value="{DynamicResource FlAccentBrush}"/>
       <Setter Property="ClipToBounds" Value="False"/>
     </Style>
+    <!-- Карточка задачи: отклик наведения только токенами темы, толщина рамки не меняется. -->
+    <Style Selector="controls|ThemeCard.card.task-card">
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="controls|ThemeCard.card.task-card:pointerover">
+      <Setter Property="Fill" Value="{DynamicResource FlAccentSoftBrush}"/>
+      <Setter Property="Stroke" Value="{DynamicResource FlAccentBrush}"/>
+    </Style>
 
     <Style Selector="Button">
       <Setter Property="CornerRadius" Value="{DynamicResource FlButtonRadius}"/>

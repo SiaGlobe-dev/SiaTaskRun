@@ -11,12 +11,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SiaTaskRun.Controls;
 using SiaTaskRun.Services;
 using SiaTaskRun.ViewModels;
@@ -234,6 +237,23 @@ public partial class MainWindow : Window
         // его шапкой. Гасим её до открытия редактора, чтобы не было артефакта.
         if (sender is Control source) ToolTip.SetIsOpen(source, false);
         if (Vm is not null && RowOf(sender) is { } row) Vm.BeginEdit(row);
+    }
+
+    /// <summary>Двойной клик по телу карточки открывает то же окно, что и кнопка «Изменить».</summary>
+    private void OnTaskCardDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Handled || sender is not Control card || Vm is null || RowOf(card) is not { } row) return;
+
+        // Кнопки и чекбокс внутри карточки сами обрабатывают нажатие: их двойной клик
+        // не должен открывать редактор. Идём по визуальным родителям от источника события.
+        for (Visual? current = e.Source as Visual; current is not null && !ReferenceEquals(current, card); current = current.GetVisualParent())
+        {
+            if (current is Button or CheckBox or ToggleButton or RadioButton) return;
+        }
+
+        ToolTip.SetIsOpen(card, false);
+        Vm.BeginEdit(row);
+        e.Handled = true;
     }
 
     private void OnDeleteRow(object? sender, RoutedEventArgs e)
