@@ -39,20 +39,17 @@ public sealed partial class MainViewModel
     public string WindowTitle => $"{ProgramName} · {Version} · {Mode}";
     public string SiteUrl => "https://siaplc.ru";
 
-    /// <summary>Старое окно голоса кита оставлено только для совместимости API; в шапке его нет.</summary>
-    public void ShowVoiceWindow(Avalonia.Controls.Window owner) => _voice.ShowVoiceWindow(owner);
+    /// <summary>Окно настройки голоса принадлежит стандартной оболочке SiaTaskRun; кит даёт только движок.</summary>
+    internal SiaSileroKit.SileroKit VoiceKit => _voice;
+    public Action? ShowVoiceWindowRequested { get; set; }
+    public void ShowVoiceWindow(Avalonia.Controls.Window owner) => ShowVoiceWindowRequested?.Invoke();
 
     public Action? ShowWindowRequested { get; set; }
     public void RequestShowWindow() => ShowWindowRequested?.Invoke();
 
     public void OpenVoiceWindowForTest()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is
-            Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop &&
-            desktop.MainWindow is { } owner)
-        {
-            _voice.ShowVoiceWindow(owner);
-        }
+        ShowVoiceWindowRequested?.Invoke();
     }
 
     public object WindowListForTest()
@@ -88,15 +85,19 @@ public sealed partial class MainViewModel
     public async Task<object> VoiceStateAsync()
     {
         var d = await _voice.CheckAsync();
+        // Локальный API тоже подчиняется общему режиму приватности: пути не утекают в снимки состояния.
+        bool hidden = RuntimeSettings.Current.Privacy;
+        string Path(string? value) => PrivacyMask.Path(value, hidden, "•••");
         return new
         {
+            privacy = hidden,
             ready = _voice.Ready,
             package_missing = _voice.PackageMissing,
             speaker = _voice.Speaker,
             model = _voice.Options.Model,
             volume = _voice.Volume,
             engine_port = _voice.Options.EnginePort,
-            python = d.PythonPath,
+            python = Path(d.PythonPath),
             python_version = d.PythonVersion,
             python_runs = d.PythonRuns,
             package = d.PackagePresent,
@@ -104,13 +105,13 @@ public sealed partial class MainViewModel
             model_on_disk = d.ModelOnDisk,
             model_mb = d.ModelSizeMb,
             two_pythons = d.TwoPythons,
-            python_in_path = d.PythonInPath,
+            python_in_path = Path(d.PythonInPath),
             all_ready = d.AllReady,
             verdict = d.Verdict,
-            models_dir = d.ModelsDir,
+            models_dir = Path(d.ModelsDir),
             runtime_installed = VoiceRuntimeStore.IsInstalled(_dir),
-            runtime_dir = VoiceRuntimeStore.PythonDir(_dir),
-            cache_dir = d.CacheDir,
+            runtime_dir = Path(VoiceRuntimeStore.PythonDir(_dir)),
+            cache_dir = Path(d.CacheDir),
             cache_mb = _voice.CacheSizeMb()
         };
     }

@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private string _pipeLast = "";
     private SettingsWindow? _settingsWindow;
     private TaskEditorWindow? _editorWindow;
+    private VoiceSettingsWindow? _voiceWindow;
     private MainViewModel? _hookedVm;
 
     public MainWindow()
@@ -76,8 +77,11 @@ public partial class MainWindow : Window
             _pipe.Dispose();
             try { _settingsWindow?.Close(); } catch { }
             try { _editorWindow?.Close(); } catch { }
+            try { _voiceWindow?.Close(); } catch { }
+            if (_hookedVm is not null) _hookedVm.ShowVoiceWindowRequested -= ShowVoiceSettings;
         };
         UpdateActive();
+        UpdatePrivacyVisual();
         ApplyAppearance();
     }
 
@@ -86,10 +90,19 @@ public partial class MainWindow : Window
 
     private void HookViewModel()
     {
-        if (_hookedVm is not null) _hookedVm.PropertyChanged -= OnVmPropertyChanged;
+        if (_hookedVm is not null)
+        {
+            _hookedVm.PropertyChanged -= OnVmPropertyChanged;
+            _hookedVm.ShowVoiceWindowRequested -= ShowVoiceSettings;
+        }
         _hookedVm = Vm;
-        if (_hookedVm is not null) _hookedVm.PropertyChanged += OnVmPropertyChanged;
+        if (_hookedVm is not null)
+        {
+            _hookedVm.PropertyChanged += OnVmPropertyChanged;
+            _hookedVm.ShowVoiceWindowRequested = ShowVoiceSettings;
+        }
         UpdateActive();
+        UpdatePrivacyVisual();
         UpdatePipeStatus();
     }
 
@@ -107,6 +120,7 @@ public partial class MainWindow : Window
         UpdateActive();
         Vm?.RefreshLocalization();
         UpdatePipeStatus();
+        UpdatePrivacyVisual();
         UpdateMaxIcon();
     });
 
@@ -114,6 +128,7 @@ public partial class MainWindow : Window
     {
         ApplyAppearance();
         UpdateActive();
+        UpdatePrivacyVisual();
         Vm?.RaiseUi();
         UpdateMaxIcon();
     });
@@ -123,6 +138,34 @@ public partial class MainWindow : Window
         var host = UiScaleHost;
         double scale = RuntimeSettings.Current.UiScale;
         host.LayoutTransform = Math.Abs(scale - 1.0) < 0.001 ? null : new ScaleTransform(scale, scale);
+    }
+
+    private static IBrush ThemeBrush(string key)
+    {
+        try { return Application.Current?.Resources[key] as IBrush ?? Brushes.Transparent; }
+        catch { return Brushes.Transparent; }
+    }
+
+    private void OnPrivacyClick(object? sender, RoutedEventArgs e) => SetPrivacy(!RuntimeSettings.Current.Privacy);
+
+    /// <summary>Общий режим приватности: ICON-004-1 скрыто (по умолчанию) ↔ ICON-004-2 показано.</summary>
+    public void SetPrivacy(bool hidden)
+    {
+        if (RuntimeSettings.Current.Privacy != hidden)
+            RuntimeSettings.Update(state => state.Privacy = hidden);
+        UpdatePrivacyVisual();
+    }
+
+    public void UpdatePrivacyVisual()
+    {
+        bool hidden = RuntimeSettings.Current.Privacy;
+        PrivacyIcon.Key = hidden ? "privacy" : "eye";
+        PrivacyIcon.Stroke = ThemeBrush(hidden ? "FlAccentBrush" : "FlHeaderTextBrush");
+        PrivacyButton.Background = hidden ? ThemeBrush("FlAccentSoftBrush") : Brushes.Transparent;
+        PrivacyButton.BorderBrush = hidden ? ThemeBrush("FlAccentBrush") : Brushes.Transparent;
+        PrivacyButton.BorderThickness = hidden ? new Thickness(1.5) : new Thickness(0);
+        ToolTip.SetTip(PrivacyButton, Localizer.Instance[hidden ? "header.privacy_show_tip" : "header.privacy_hide_tip"]);
+        _hookedVm?.RefreshPrivacyDisplay();
     }
 
     private void UpdateActive()
@@ -180,10 +223,7 @@ public partial class MainWindow : Window
     }
 
     private void OnSettingsClick(object? sender, RoutedEventArgs e) => ShowSettings();
-    private void OnVoiceClick(object? sender, RoutedEventArgs e)
-    {
-        if (Vm is not null) Vm.ShowVoiceWindow(this);
-    }
+    private void OnVoiceClick(object? sender, RoutedEventArgs e) => ShowVoiceSettings();
 
     public void ShowSettings()
     {
@@ -195,6 +235,23 @@ public partial class MainWindow : Window
         var window = new SettingsWindow(this);
         _settingsWindow = window;
         window.Closed += (_, _) => { if (ReferenceEquals(_settingsWindow, window)) _settingsWindow = null; };
+        window.Show();
+        window.Activate();
+    }
+
+    /// <summary>Единственное стандартное окно голоса. Немодально, без Owner/Topmost и без второй копии.</summary>
+    public void ShowVoiceSettings()
+    {
+        if (_voiceWindow is { IsVisible: true })
+        {
+            if (_voiceWindow.WindowState == WindowState.Minimized) _voiceWindow.WindowState = WindowState.Normal;
+            _voiceWindow.Activate();
+            return;
+        }
+        if (Vm is null) return;
+        var window = new VoiceSettingsWindow(this, Vm);
+        _voiceWindow = window;
+        window.Closed += (_, _) => { if (ReferenceEquals(_voiceWindow, window)) _voiceWindow = null; };
         window.Show();
         window.Activate();
     }
@@ -412,6 +469,64 @@ public partial class MainWindow : Window
             case "close_settings":
                 _settingsWindow?.Close();
                 return BuildPipeState();
+            case "voice_window":
+            case "open_voice":
+            case "voice":
+            {
+                ShowVoiceSettings();
+                var voiceShown = BuildPipeState();
+                voiceShown["voice_open"] = _voiceWindow is { IsVisible: true };
+                return voiceShown;
+            }
+            case "close_voice":
+                _voiceWindow?.Close();
+                return BuildPipeState();
+            case "voice_state":
+            {
+                if (_voiceWindow is not { IsVisible: true }) return ErrorState("voice window is not open");
+                var voiceState = BuildPipeState();
+                voiceState["voice"] = _voiceWindow.InspectState();
+                voiceState["voice_scroll_y"] = _voiceWindow.VoiceScrollY;
+                return voiceState;
+            }
+            case "voice_scroll":
+            {
+                if (_voiceWindow is not { IsVisible: true }) return ErrorState("voice window is not open");
+                if (double.TryParse(Arg(request, "y", "offset", "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out double voiceY))
+                    _voiceWindow.ScrollVoice(voiceY);
+                var voiceScroll = BuildPipeState();
+                voiceScroll["voice_scroll_y"] = _voiceWindow.VoiceScrollY;
+                return voiceScroll;
+            }
+            case "voice_scroll_end":
+            {
+                if (_voiceWindow is not { IsVisible: true }) return ErrorState("voice window is not open");
+                _voiceWindow.ScrollVoiceToBottom();
+                var voiceEnd = BuildPipeState();
+                voiceEnd["voice_scroll_y"] = _voiceWindow.VoiceScrollY;
+                return voiceEnd;
+            }
+            case "privacy":
+            case "set_privacy":
+            {
+                string rawPrivacy = Arg(request, "value", "privacy", "enabled").Trim().ToLowerInvariant();
+                bool hidden;
+                if (rawPrivacy.Length == 0) hidden = !RuntimeSettings.Current.Privacy;
+                else if (rawPrivacy is "1" or "true" or "on" or "yes" or "hidden" or "hide" or "mask") hidden = true;
+                else if (rawPrivacy is "0" or "false" or "off" or "no" or "shown" or "show") hidden = false;
+                else return ErrorState("privacy: expected true/false");
+                SetPrivacy(hidden);
+                return BuildPipeState();
+            }
+            case "privacy_probe":
+            {
+                string sample = Arg(request, "text", "value");
+                return new JsonObject
+                {
+                    ["ok"] = true, ["privacy"] = RuntimeSettings.Current.Privacy, ["input"] = sample,
+                    ["masked"] = PrivacyMask.Text(sample, RuntimeSettings.Current.Privacy, null, Localizer.Instance["voice.path.hidden"])
+                };
+            }
             case "editor":
             case "open_editor":
             {
@@ -538,6 +653,11 @@ public partial class MainWindow : Window
             ["cny_usd_fetched_at"] = rate.FetchedAt.ToUnixTimeSeconds(),
             ["settings_open"] = _settingsWindow is { IsVisible: true },
             ["editor_open"] = _editorWindow is { IsVisible: true },
+            ["voice_open"] = _voiceWindow is { IsVisible: true },
+            ["voice_scroll_y"] = _voiceWindow?.VoiceScrollY ?? 0,
+            ["privacy"] = RuntimeSettings.Current.Privacy,
+            ["privacy_icon"] = PrivacyIcon.Key ?? "",
+            ["privacy_tooltip"] = Localizer.Instance[RuntimeSettings.Current.Privacy ? "header.privacy_show_tip" : "header.privacy_hide_tip"],
             ["editor_scroll_y"] = _editorWindow?.ScrollY ?? 0,
             ["editor_scroll_extent"] = _editorWindow?.ScrollExtent ?? 0,
             ["editor_scroll_viewport"] = _editorWindow?.ScrollViewport ?? 0,
@@ -553,6 +673,7 @@ public partial class MainWindow : Window
             Window window = this;
             if (target is "settings" or "settings_window" && _settingsWindow is not null) window = _settingsWindow;
             else if (target is "editor" or "editor_window" && _editorWindow is not null) window = _editorWindow;
+            else if (target is "voice" or "voice_window" or "voice_settings" && _voiceWindow is not null) window = _voiceWindow;
             if (!window.IsVisible) return ErrorState("window is not visible");
             string path = Arg(request, "path", "out", "file");
             if (string.IsNullOrWhiteSpace(path))
@@ -568,7 +689,7 @@ public partial class MainWindow : Window
             using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
             bitmap.Render(window);
             bitmap.Save(path);
-            return new JsonObject { ["ok"] = true, ["path"] = path, ["width"] = width, ["height"] = height, ["window"] = window == _settingsWindow ? "settings" : window == _editorWindow ? "editor" : "main", ["version"] = Vm?.Version ?? "", ["theme"] = ThemeManager.Current.Id, ["language"] = Localizer.Instance.Language };
+            return new JsonObject { ["ok"] = true, ["path"] = path, ["width"] = width, ["height"] = height, ["window"] = window == _settingsWindow ? "settings" : window == _editorWindow ? "editor" : window == _voiceWindow ? "voice" : "main", ["version"] = Vm?.Version ?? "", ["theme"] = ThemeManager.Current.Id, ["language"] = Localizer.Instance.Language };
         }
         catch (Exception error)
         {

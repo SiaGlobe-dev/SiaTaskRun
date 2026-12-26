@@ -48,6 +48,9 @@
               </StackPanel>
 
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="PrivacyButton" Classes="headerIcon" Click="OnPrivacyClick" VerticalAlignment="Center">
+                  <views:StandardGlyph x:Name="PrivacyIcon" Key="privacy" Width="24" Height="24" Stroke="{DynamicResource FlAccentBrush}"/>
+                </Button>
                 <Button x:Name="UpdateButton" Classes="headerIcon" Click="OnUpdateClick" ToolTip.Tip="{Binding Loc[header.update_tip]}" VerticalAlignment="Center">
                   <views:StandardGlyph Key="update" Width="24" Height="24" Stroke="{DynamicResource FlHeaderTextBrush}"/>
                 </Button>

@@ -16,6 +16,8 @@ public sealed class RuntimeState
     [JsonPropertyName("zoom")] public double Zoom { get; set; } = 1.0;
     [JsonPropertyName("start_in_tray")] public bool StartInTray { get; set; } = true;
     [JsonPropertyName("open_maximized")] public bool OpenMaximized { get; set; } = true;
+    /// <summary>Общий режим приватности: по умолчанию скрывает локальные пути и имя профиля.</summary>
+    [JsonPropertyName("privacy")] public bool Privacy { get; set; } = true;
 
     [JsonIgnore]
     public double UiScale => Math.Clamp(Zoom, 0.8, 1.4) * (Math.Clamp(FontSize, 14, 32) / 20.0);

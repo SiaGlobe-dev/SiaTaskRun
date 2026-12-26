@@ -1226,6 +1226,20 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     /// Для API: тот же журнал с учётом фильтра.
     public string JournalText => FilteredJournal;
 
+    /// Полные пути, которые знает голосовой кит: их нужно заменять целиком до общего regex,
+    /// иначе после замены каталога программы может остаться относительный хвост пути.
+    private string[] PrivacyKnownPaths()
+    {
+        var voice = _voice.Options;
+        return new[]
+        {
+            _dir, _journalPath, _configPath, AppContext.BaseDirectory,
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            voice.ProgramDir, voice.ConfigPath, voice.Python,
+            voice.EngineDirFull, voice.ServePy, voice.ModelsDirFull, voice.CacheDirFull
+        }.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
     /// Текст журнала с учётом фильтра — его и показывает окно.
     public string FilteredJournal
     {
@@ -1236,8 +1250,20 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             {
                 src = src.Where(e => e.Cat == _journalFilter);
             }
-            return string.Join("\n", src.Select(e => $"[{e.Ts:HH:mm:ss}] {e.Text}"));
+            // Общий режим приватности действует на все поверхности журнала:
+            // основное окно «Журнал», JournalText и локальный API /api/log.
+            bool hidden = RuntimeSettings.Current.Privacy;
+            string[] known = PrivacyKnownPaths();
+            return string.Join("\n", src.Select(e =>
+                $"[{e.Ts:HH:mm:ss}] {(hidden ? PrivacyMask.Text(e.Text, true, known) : e.Text)}"));
         }
+    }
+
+    /// <summary>Переключён общий глазок приватности: заново отрисовать журнал и его API-представление.</summary>
+    public void RefreshPrivacyDisplay()
+    {
+        OnPropertyChanged(nameof(FilteredJournal));
+        OnPropertyChanged(nameof(JournalText));
     }
 
     /// Категория строки — по её смыслу, чтобы фильтры работали без ручной разметки.
@@ -1273,7 +1299,10 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_journalPath)!);
-            File.AppendAllText(_journalPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {clean}\n", Encoding.UTF8);
+            // На диске при активной маскировке тоже не оставляем новых сырых путей.
+            // Внутренний буфер _entries остаётся сырым и раскрывается только явным показом данных.
+            string stored = RuntimeSettings.Current.Privacy ? PrivacyMask.Text(clean, true, PrivacyKnownPaths()) : clean;
+            File.AppendAllText(_journalPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {stored}\n", Encoding.UTF8);
         }
         catch { }
     }
