@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Avalonia.Controls;
-using SiaTaskRun.Models;
+using SiaGlobe.UI.Kit.Theming;
 using SkiaSharp;
 
 namespace SiaTaskRun.Services;
@@ -19,7 +19,7 @@ public static class TrayIconFactory
     private const string CheckPath = "M5 12l4.5 4.5L19 7";
     private static readonly int[] Sizes = { 16, 20, 24, 32, 40, 48, 64 };
 
-    public static WindowIcon? Create(ThemeSpec theme)
+    public static WindowIcon? Create(SiaThemeSpec theme)
     {
         try
         {
@@ -60,7 +60,7 @@ public static class TrayIconFactory
         }
     }
 
-    public static byte[]? CreatePng(ThemeSpec theme, int size)
+    public static byte[]? CreatePng(SiaThemeSpec theme, int size)
     {
         if (size <= 0) return null;
         try

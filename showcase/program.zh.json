@@ -10,5 +10,26 @@
     {"title": "符合标准的编辑器", "text": "单一紧凑平面配细分割线。所有数值调节均为按步进吸附的 Slider.aged，复选框符合标准，图标为标准 №1 的单色轮廓，不提供颜色选择或多余字段。"},
     {"title": "三套主题与三种语言", "text": "自有标题栏和页脚，直角窗口配强调色边框，VECTRA-9 带 HUD 边角。非模态 940×712 设置窗口与实时 IPC \\\\.\\pipe\\sia.taskrun，支持启动和停止任务。"}
   ],
-  "tags": ["Windows", "提醒", "任务", "Silero", "托盘", "Avalonia", "标准"]
+  "tags": ["Windows", "提醒", "任务", "Silero", "托盘", "Avalonia", "标准"],
+  "repo": "https://github.com/SiaGlobe-dev/SiaTaskRun",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases",
+  "kits": [
+    {
+      "id": "voice-runtime-python",
+      "title": "SiaTaskRun 的语音运行时和 Silero 模型",
+      "meta": "Python 3.14.5 · 4 个分卷 · ~161.6 MB + Silero v5_6_ru",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5",
+        "label": "⬇ 下载 Python 运行时",
+        "sub": "GitHub Releases · runtime-python-3.14.5 · 4 个分卷"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/kits/taskrun-python/3.14.5/kit.json",
+        "enabled": true,
+        "label": "网站备用仓库 · 已启用 · siaplc.ru/kits · silero/v5_6_ru"
+      },
+      "note": "主要来源是 GitHub Releases 的 runtime-python-3.14.5 标签。4 个分卷均以 SHA-256 固定；程序首次启动时会自行下载、校验并安装它们（连同 Silero v5_6_ru 语音模型）。安装到 %ProgramData%\\SiaGlobe\\SiaTaskRun\\Voice（python、Models），不安装到程序目录；EXE 旁边的旧副本会自动迁移。备用仓库：https://siaplc.ru/kits/。"
+    }
+  ]
 }

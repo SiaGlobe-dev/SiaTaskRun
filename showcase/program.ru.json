@@ -10,5 +10,26 @@
     {"title": "Редактор по стандарту", "text": "Одна компактная плоскость с тонкими разделителями. Все числовые регулировки — на Slider.aged с шаговой привязкой, флажки канонические, значки монохромные контурные по Единому стандарту интерфейса программ SiaGlobe (SiaGlobe.UI.Standard), без выбора цвета и лишних полей."},
     {"title": "Три темы и три языка", "text": "Собственная шапка и подвал, прямоугольные окна с акцентной рамкой, HUD-уголки VECTRA-9. Немодальные настройки 940×712, живой IPC \\\\.\\pipe\\sia.taskrun с запуском и остановкой задач."}
   ],
-  "tags": ["Windows", "напоминания", "задачи", "Silero", "трей", "Avalonia", "стандарт"]
+  "tags": ["Windows", "напоминания", "задачи", "Silero", "трей", "Avalonia", "стандарт"],
+  "repo": "https://github.com/SiaGlobe-dev/SiaTaskRun",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases",
+  "kits": [
+    {
+      "id": "voice-runtime-python",
+      "title": "Голосовой runtime и модель Silero для SiaTaskRun",
+      "meta": "Python 3.14.5 · 4 части · ~161,6 МБ + Silero v5_6_ru",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5",
+        "label": "⬇ Скачать runtime Python",
+        "sub": "GitHub Releases · runtime-python-3.14.5 · 4 части"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/kits/taskrun-python/3.14.5/kit.json",
+        "enabled": true,
+        "label": "Запасной склад сайта · включён · siaplc.ru/kits · silero/v5_6_ru"
+      },
+      "note": "Основной источник — GitHub Releases, тег runtime-python-3.14.5. 4 части закреплены по SHA-256; программа скачает, проверит и установит их сама при первом запуске вместе с голосовой моделью Silero v5_6_ru. Устанавливается в %ProgramData%\\SiaGlobe\\SiaTaskRun\\Voice (python, Models), не в папку программы; старые копии рядом с EXE переносятся автоматически. Запасной склад: https://siaplc.ru/kits/."
+    }
+  ]
 }

@@ -10,5 +10,26 @@
     {"title": "Standard editor", "text": "One compact plane with thin separators. Every numeric control is a step-snapped Slider.aged, checkboxes are canonical, icons are monochrome outlines from Standard #1, with no colour selection or extra fields."},
     {"title": "Three themes and three languages", "text": "Own header and footer, rectangular windows with an accent frame, VECTRA-9 HUD corners. Non-modal 940×712 settings and live IPC \\\\.\\pipe\\sia.taskrun with task start and stop commands."}
   ],
-  "tags": ["Windows", "reminders", "tasks", "Silero", "tray", "Avalonia", "standard"]
+  "tags": ["Windows", "reminders", "tasks", "Silero", "tray", "Avalonia", "standard"],
+  "repo": "https://github.com/SiaGlobe-dev/SiaTaskRun",
+  "license": "MIT",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases",
+  "kits": [
+    {
+      "id": "voice-runtime-python",
+      "title": "Voice runtime and Silero model for SiaTaskRun",
+      "meta": "Python 3.14.5 · 4 parts · ~161.6 MB + Silero v5_6_ru",
+      "primary": {
+        "url": "https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5",
+        "label": "⬇ Download Python runtime",
+        "sub": "GitHub Releases · runtime-python-3.14.5 · 4 parts"
+      },
+      "fallback": {
+        "url": "https://siaplc.ru/kits/taskrun-python/3.14.5/kit.json",
+        "enabled": true,
+        "label": "Website fallback store · enabled · siaplc.ru/kits · silero/v5_6_ru"
+      },
+      "note": "Primary source — GitHub Releases, tag runtime-python-3.14.5. The 4 parts are pinned by SHA-256; the program downloads, verifies and installs them itself on first launch together with the Silero v5_6_ru voice model. They are installed in %ProgramData%\\SiaGlobe\\SiaTaskRun\\Voice (python, Models), never in the program folder; old copies next to the EXE are migrated automatically. Fallback store: https://siaplc.ru/kits/."
+    }
+  ]
 }

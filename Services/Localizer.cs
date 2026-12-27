@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using SiaGlobe.UI.Kit;
 
 namespace SiaTaskRun.Services;
 
@@ -112,7 +113,8 @@ public sealed class Localizer : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
         if (persist)
         {
-            RuntimeSettings.Update(state => state.Language = normalized);
+            // Язык хранится в едином состоянии SiaGlobe.UI.Kit; ядро само вернёт его в SetLanguage(host).
+            SiaUiBootstrap.Current?.SetLanguage(normalized);
         }
     }
 }

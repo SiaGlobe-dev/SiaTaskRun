@@ -19,7 +19,8 @@ namespace SiaTaskRun.Services;
 /// (запасной склад — Sia Store), а не часть ZIP программы. Скачивает части из
 /// runtime-python.lock.json с докачкой по Range, сверяет размер и SHA-256,
 /// склеивает, безопасно распаковывает и только потом атомарно ставит папку python
-/// рядом с EXE. Если GitHub не отдал часть, пробует закреплённый fallback_url.
+/// в общий каталог данных SiaTaskRun (ProgramData), вне папки программы.
+/// Если GitHub не отдал часть, пробует закреплённый fallback_url.
 /// Сами голосовые модели сюда не входят: их отдельно загружает SileroModelStore.
 /// </summary>
 public static class VoiceRuntimeStore
@@ -31,11 +32,83 @@ public static class VoiceRuntimeStore
     public sealed record Part(string Name, long Size, string Sha256, string Url, string? FallbackUrl = null);
     public sealed record Result(bool Ok, bool Downloaded, string Message, string PythonExe, string PythonWindowExe);
 
+    /// <summary>Корень устанавливаемых данных голоса — вне папки программы.</summary>
+    public static string DataRoot()
+    {
+        // SiaPublish запускает программу с окружением службы, поэтому LOCALAPPDATA
+        // может указывать в недоступный профиль SYSTEM. ProgramData одинаков для
+        // любого запуска и не зависит от папки программы.
+        string common = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        if (string.IsNullOrWhiteSpace(common))
+            common = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\", "ProgramData");
+        return Path.Combine(common, "SiaGlobe", "SiaTaskRun", "Voice");
+    }
+
     public static string LockPath(string appDir) => Path.Combine(appDir, "runtime-python.lock.json");
-    public static string PythonDir(string appDir) => Path.Combine(appDir, "python");
-    public static string PythonExe(string appDir) => Path.Combine(PythonDir(appDir), "python.exe");
-    public static string PythonWindowExe(string appDir) => Path.Combine(PythonDir(appDir), "pythonw.exe");
-    public static string StagingDir(string appDir) => Path.Combine(appDir, ".voice-runtime.partial");
+    public static string PythonDir() => Path.Combine(DataRoot(), "python");
+    public static string PythonExe() => Path.Combine(PythonDir(), "python.exe");
+    public static string PythonWindowExe() => Path.Combine(PythonDir(), "pythonw.exe");
+    public static string ModelsDir() => Path.Combine(DataRoot(), "Models");
+    public static string CacheDir() => Path.Combine(DataRoot(), "cache");
+    public static string StagingDir() => Path.Combine(DataRoot(), ".voice-runtime.partial");
+
+    /// <summary>Перенести старую установку из папки программы в общий каталог данных.</summary>
+    public static void MigrateLegacy(string appDir, Action<string>? log = null)
+    {
+        appDir = Path.GetFullPath(appDir).TrimEnd(Path.DirectorySeparatorChar);
+        try
+        {
+            Directory.CreateDirectory(DataRoot());
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke("Голос: не удалось создать каталог данных " + DataRoot() + " — " + ex.Message);
+            return;
+        }
+        // Каждый каталог переносится независимо: сбой одного не должен мешать остальным.
+        MoveLegacySafe(Path.Combine(appDir, "python"), PythonDir(), "Python runtime", log);
+        MoveLegacySafe(Path.Combine(appDir, "voice", "Models"), ModelsDir(), "Голосовые модели", log);
+        MoveLegacySafe(Path.Combine(appDir, "cache", "voice"), CacheDir(), "Кэш голоса", log);
+        MoveLegacySafe(Path.Combine(appDir, ".voice-runtime.partial"), StagingDir(), "Недокачанный runtime", log);
+    }
+
+    private static void MoveLegacySafe(string legacy, string target, string title, Action<string>? log)
+    {
+        try
+        {
+            MoveLegacyDirectory(legacy, target, title, log);
+        }
+        catch (Exception ex)
+        {
+            log?.Invoke($"{title}: не удалось перенести из папки программы в {target} — {ex.Message}");
+        }
+    }
+
+    private static void MoveLegacyDirectory(string legacy, string target, string title, Action<string>? log)
+    {
+        if (!Directory.Exists(legacy)) return;
+        // Directory.Move не умеет между томами (C: → D:) и раньше делал 5 попыток
+        // по 1.5 с на каждый каталог — 18 секунд до появления окна/трея. Старую
+        // копию на другом томе не трогаем и не тормозим старт: актуальная установка
+        // живёт в ProgramData; если её нет — обычный EnsureAsync поставит runtime заново.
+        string? legacyRoot = Path.GetPathRoot(Path.GetFullPath(legacy));
+        string? targetRoot = Path.GetPathRoot(Path.GetFullPath(target));
+        if (!string.Equals(legacyRoot, targetRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            bool hasCurrent = Directory.Exists(target);
+            log?.Invoke($"{title}: {legacy} на другом томе, чем {target} — перенос пропущен; {(hasCurrent ? "используется актуальная копия в ProgramData" : "старая копия не используется, runtime будет установлен в ProgramData")}.");
+            return;
+        }
+        if (Directory.Exists(target))
+        {
+            // Не затираем актуальную установку: старую копию
+            // уводим в отдельную папку данных, чтобы в папке программы её не было.
+            target = Path.Combine(DataRoot(), "legacy", Path.GetFileName(legacy) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        }
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        MoveWithRetry(legacy, target);
+        log?.Invoke($"{title}: перенесено из папки программы в {target}");
+    }
 
     private static HttpClient CreateClient()
     {
@@ -50,10 +123,10 @@ public static class VoiceRuntimeStore
     }
 
     /// <summary>Комплект уже разложен: интерпретатор и ключевые пакеты на месте.</summary>
-    public static bool IsInstalled(string appDir)
+    public static bool IsInstalled()
     {
-        if (!File.Exists(PythonExe(appDir)) || !File.Exists(PythonWindowExe(appDir))) return false;
-        string site = Path.Combine(PythonDir(appDir), "Lib", "site-packages");
+        if (!File.Exists(PythonExe()) || !File.Exists(PythonWindowExe())) return false;
+        string site = Path.Combine(PythonDir(), "Lib", "site-packages");
         return File.Exists(Path.Combine(site, "silero_tts", "silero_tts.py")) &&
                File.Exists(Path.Combine(site, "torch", "__init__.py")) &&
                File.Exists(Path.Combine(site, "numpy", "__init__.py"));
@@ -76,10 +149,11 @@ public static class VoiceRuntimeStore
     private static async Task<Result> EnsureCoreAsync(string appDir, Action<string>? log, CancellationToken ct)
     {
         appDir = Path.GetFullPath(appDir).TrimEnd(Path.DirectorySeparatorChar);
-        string exe = PythonExe(appDir);
-        string window = PythonWindowExe(appDir);
+        MigrateLegacy(appDir, log);
+        string exe = PythonExe();
+        string window = PythonWindowExe();
 
-        if (IsInstalled(appDir))
+        if (IsInstalled())
         {
             log?.Invoke("Голосовой runtime: Python уже на месте — " + exe);
             return new Result(true, false, "Python уже установлен", exe, window);
@@ -90,7 +164,7 @@ public static class VoiceRuntimeStore
             var (spec, parts, expected, error) = ReadLock(LockPath(appDir));
             if (error is not null) return new Result(false, false, error, "", "");
 
-            string staging = StagingDir(appDir);
+            string staging = StagingDir();
             Directory.CreateDirectory(staging);
             long total = parts.Sum(p => p.Size);
             long doneBase = 0;
@@ -166,7 +240,7 @@ public static class VoiceRuntimeStore
             if (!File.Exists(Path.Combine(fresh, "python.exe")) || !File.Exists(Path.Combine(fresh, "pythonw.exe")))
                 throw new InvalidDataException("в комплекте Python нет python.exe/pythonw.exe");
 
-            string target = PythonDir(appDir);
+            string target = PythonDir();
             string? old = null;
             if (Directory.Exists(target))
             {

@@ -2,6 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Media;
+using SiaGlobe.UI.Kit.Settings;
 using SiaTaskRun.Services;
 
 namespace SiaTaskRun.ViewModels;
@@ -9,7 +10,7 @@ namespace SiaTaskRun.ViewModels;
 /// <summary>Стандартная оболочка SiaTaskRun: размеры, масштаб, версия и мостик к голосовому движку.</summary>
 public sealed partial class MainViewModel
 {
-    private static RuntimeState Ui => RuntimeSettings.Current;
+    private static SiaUiState Ui => TaskRunUi.State;
 
     public double FontSize => Ui.FontSize;
     public double TitleFontSize => Ui.FontSize + 2;
@@ -86,7 +87,7 @@ public sealed partial class MainViewModel
     {
         var d = await _voice.CheckAsync();
         // Локальный API тоже подчиняется общему режиму приватности: пути не утекают в снимки состояния.
-        bool hidden = RuntimeSettings.Current.Privacy;
+        bool hidden = TaskRunUi.Privacy;
         string Path(string? value) => PrivacyMask.Path(value, hidden, "•••");
         return new
         {
@@ -109,8 +110,8 @@ public sealed partial class MainViewModel
             all_ready = d.AllReady,
             verdict = d.Verdict,
             models_dir = Path(d.ModelsDir),
-            runtime_installed = VoiceRuntimeStore.IsInstalled(_dir),
-            runtime_dir = Path(VoiceRuntimeStore.PythonDir(_dir)),
+            runtime_installed = VoiceRuntimeStore.IsInstalled(),
+            runtime_dir = Path(VoiceRuntimeStore.PythonDir()),
             cache_dir = Path(d.CacheDir),
             cache_mb = _voice.CacheSizeMb()
         };
@@ -118,13 +119,13 @@ public sealed partial class MainViewModel
 
     public void FontDelta(double delta)
     {
-        RuntimeSettings.Update(state => state.FontSize = (int)Math.Clamp(state.FontSize + delta, 14, 32));
+        TaskRunUi.Runtime.SetBaseFontSize(Ui.FontSize + delta);
         RaiseUi();
     }
 
     public void ZoomDelta(double delta)
     {
-        RuntimeSettings.Update(state => state.Zoom = Math.Round(Math.Clamp(state.Zoom + delta, 0.8, 1.4), 2));
+        TaskRunUi.Runtime.SetZoom(Ui.Zoom + delta);
         RaiseUi();
     }
 

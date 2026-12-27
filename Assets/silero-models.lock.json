@@ -1,0 +1,27 @@
+{
+  "format": "sia.taskrun.silero-lock/1",
+  "note": "Закреплённый снимок manifest.json из Sia Store. Нужен как эталон SHA-256 для запасного HTTP-пути: подменённый manifest не принимается. Файлы моделей всё равно проверяются по size/sha256.",
+  "models": {
+    "v5_6_ru": {
+      "manifest_sha256": "d0ae195c1ae0c4d774aa3346b7e4d98d70b73861acede8c7ab9b7adb3673bc07",
+      "manifest_size": 422,
+      "manifest": {
+        "schema": "sia.silero.models/1",
+        "model": "v5_6_ru",
+        "language": "ru",
+        "files": [
+          {
+            "path": "latest_silero_models.yml",
+            "size": 35792,
+            "sha256": "472315a2c9c1365fd86077ad4735d66e452013c2f6fded2af6e6e69e7d47dbd9"
+          },
+          {
+            "path": "silero_models/v5_6_ru_ru.pt",
+            "size": 147664410,
+            "sha256": "04cc9b1d08ce38bcaa9d02c488d80d3e6806d17f7eaa7c95982f36a3cbf50b2e"
+          }
+        ]
+      }
+    }
+  }
+}

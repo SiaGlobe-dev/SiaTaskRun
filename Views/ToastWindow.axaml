@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:SiaTaskRun.Views"
+        xmlns:icons="using:SiaGlobe.UI.Kit.Icons"
         x:Class="SiaTaskRun.Views.ToastWindow"
         Width="840"
         SizeToContent="Height"
@@ -23,8 +24,8 @@
       <Viewbox x:Name="IconBox" Grid.Column="0" Width="56" Height="56" Stretch="Uniform"
                VerticalAlignment="Center" Margin="0,0,24,0" ClipToBounds="False">
         <!-- Колокольчик — вектор: на Windows 10 и 11 выглядит одинаково -->
-        <views:Glyph Key="alert" Width="56" Height="56" Fill="{DynamicResource FlAccentBrush}"
-                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <icons:SiaIcon IconId="ICON-012" IconSize="56" ColorKey="FlAccentBrush"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Viewbox>
       <StackPanel Grid.Column="1" Spacing="8">
         <TextBlock x:Name="TitleText" Text="" FontSize="40" FontWeight="Black" Foreground="{DynamicResource FlHeaderTextBrush}"
@@ -43,7 +44,7 @@
           <Button x:Name="SnoozeButton" CornerRadius="{DynamicResource FlButtonRadius}" Padding="18,8" BorderThickness="0"
                   Background="{DynamicResource FlAccentSoftBrush}" Click="OnSnooze">
             <StackPanel Orientation="Horizontal" Spacing="10">
-              <views:Glyph Key="clock" Width="28" Height="28" Fill="{DynamicResource FlTextBrush}" VerticalAlignment="Center"/>
+              <icons:SiaIcon IconId="ICON-001" IconSize="28" ColorKey="FlTextBrush" VerticalAlignment="Center"/>
               <TextBlock x:Name="SnoozeGlyph" Text="Отложить на час" FontSize="26" FontWeight="Bold"
                          Foreground="{DynamicResource FlTextBrush}" VerticalAlignment="Center"/>
             </StackPanel>

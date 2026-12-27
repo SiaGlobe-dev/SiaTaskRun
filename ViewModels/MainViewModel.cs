@@ -33,7 +33,6 @@ public sealed class TaskRow : INotifyPropertyChanged
     public string Id => Task.TaskId;
     public string Title => string.IsNullOrWhiteSpace(Task.Visuals.Title) ? Task.TaskId : Task.Visuals.Title;
     public string Icon => StandardIcons.Normalize(Task.Visuals.Icon);
-    public Geometry IconGeometry => StandardIcons.Geometry(Icon);
     public Localizer Loc => Localizer.Instance;
     public Color Accent => Color.TryParse(Task.Visuals.ThemeColor, out var c) ? c : Color.Parse("#7C3AED");
 
@@ -169,9 +168,13 @@ public sealed class TaskRow : INotifyPropertyChanged
             if (Task.Enabled == value) return;
             Task.Enabled = value;
             Notify();
+            Notify(nameof(IsSelected));
             Notify(nameof(Status));
         }
     }
+
+    /// <summary>Активное дело выделяется штатной рамкой SiaThemeCard.IsSelected / .selected; пауза — нет.</summary>
+    public bool IsSelected => Enabled;
 
     public void RefreshAll()
     {
@@ -179,7 +182,6 @@ public sealed class TaskRow : INotifyPropertyChanged
         Notify(nameof(WhenLabel));
         Notify(nameof(Title));
         Notify(nameof(Icon));
-        Notify(nameof(IconGeometry));
         Notify(nameof(Accent));
         Notify(nameof(AccentBrush));
         Notify(nameof(StatusText));
@@ -187,6 +189,7 @@ public sealed class TaskRow : INotifyPropertyChanged
         Notify(nameof(FilesLine));
         Notify(nameof(HasFiles));
         Notify(nameof(Enabled));
+        Notify(nameof(IsSelected));
         Notify(nameof(StatusColor));
         SyncPlanReset();
     }
@@ -209,6 +212,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
     private readonly DispatcherTimer _timer;
     private string _journalPath = "";
+    private int _backgroundStarted;
 
     public ObservableCollection<TaskRow> Rows { get; } = new();
     /// Полный журнал без фильтра (для API и файла).
@@ -217,66 +221,163 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     {
         _dir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         _configPath = Path.Combine(_dir, "config.json");
-        _journalPath = Path.Combine(_dir, "log", "SiaTaskRun.log");
-        LoadConfig();
-        LoadTasks();
+        // Журнал — один файл SiaTaskRun.log рядом с exe (старый вложенный переносится Program).
+        _journalPath = Path.Combine(_dir, "SiaTaskRun.log");
+        // Старые установки держали Python/модели рядом с EXE. Перенос — тяжёлая
+        // файловая операция, особенно между разными томами. В конструкторе UI-потока
+        // её больше нет: EnsureAsync выполнит миграцию в фоне после появления окна/трея.
+        Program.WriteLog("ДАННЫЕ 1/7: legacy runtime отложен в фоновую проверку Python (UI не ждёт перенос) — OK");
+
+        Program.WriteLog("ДАННЫЕ 2/7: чтение config.json — начало");
+        try { LoadConfig(); }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 2/7 config.json]: " + error); throw; }
+        Program.WriteLog("ДАННЫЕ 2/7: config.json — OK");
+
+        Program.WriteLog("ДАННЫЕ 3/7: чтение tasks.json — начало");
+        try { LoadTasks(); }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 3/7 tasks.json]: " + error); throw; }
+        Program.WriteLog($"ДАННЫЕ 3/7: tasks.json — OK, дел {Rows.Count}");
 
         // Кит читает свой блок "voice" из config.json сам и пишет туда же выбор голоса.
-        _voice = new SiaSileroKit.SileroKit(ProgramName) { Log = Append };
+        Program.WriteLog("ДАННЫЕ 4/7: создание SileroKit (только объект, движок ещё не запускается)");
+        try { _voice = new SiaSileroKit.SileroKit(ProgramName) { Log = Append }; }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 4/7 SileroKit]: " + error); throw; }
+        Program.WriteLog("ДАННЫЕ 4/7: SileroKit создан — OK");
 
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _timer.Tick += (_, _) => Tick();
-        _timer.Start();
+        Program.WriteLog("ДАННЫЕ 5/7: таймер расписания 1 с");
+        try
+        {
+            _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _timer.Tick += (_, _) => Tick();
+            _timer.Start();
+        }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 5/7 таймер]: " + error); throw; }
+        Program.WriteLog("ДАННЫЕ 5/7: таймер — OK");
 
-        _api = new ApiServer(this, Num(_config["port"], 48899));
-        _api.Start();
+        Program.WriteLog("ДАННЫЕ 6/7: локальный API");
+        try
+        {
+            _api = new ApiServer(this, Num(_config["port"], 48899));
+            _api.Start();
+        }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 6/7 API]: " + error); throw; }
+        Program.WriteLog("ДАННЫЕ 6/7: локальный API — OK");
 
-        _ = StartVoiceAsync();
-        // Программа сама находит курс доллара и обновляет общий кэш для Python-скриптов.
-        _ = ExchangeRate.EnsureFreshAsync(Append);
+        // Голос, Python, torch и модели запускаются только после появления окна/трея:
+        // App вызывает StartBackgroundStartup() из DispatcherPriority.ApplicationIdle.
 
         // Движок сказал, что в Python нет silero-tts — человеку это видно в окне «Голос» (иконка 🎤).
-        _voice.PackageMissingDetected += () => Dispatcher.UIThread.Post(() =>
-            Append("Голос: в Python нет пакета silero-tts. Откройте окно «Голос» (кнопка справа от шестерёнки) и нажмите «Установить голос»."));
-
-        // Задачи «при включении ПК» срабатывают один раз, когда программа поднялась.
-        var boot = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
-        boot.Tick += (_, _) =>
+        Program.WriteLog("ДАННЫЕ 7/7: подписки и таймер задач при включении ПК");
+        try
         {
-            boot.Stop();
-            foreach (var row in Rows.Where(r => r.Task.Trigger.Type == "boot" && r.Task.Enabled).ToList())
+            _voice.PackageMissingDetected += () => Dispatcher.UIThread.Post(() =>
+                Append("Голос: в Python нет пакета silero-tts. Откройте окно «Голос» (кнопка справа от шестерёнки) и нажмите «Установить голос»."));
+
+            // Задачи «при включении ПК» срабатывают один раз, когда программа поднялась.
+            var boot = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            boot.Tick += (_, _) =>
             {
-                _ = RunActionsAsync(row, row.Title, "при включении ПК");
-                row.Rt.LastFired = DateTime.Now;
+                boot.Stop();
+                foreach (var row in Rows.Where(r => r.Task.Trigger.Type == "boot" && r.Task.Enabled).ToList())
+                {
+                    _ = RunActionsAsync(row, row.Title, "при включении ПК");
+                    row.Rt.LastFired = DateTime.Now;
+                }
+            };
+            boot.Start();
+        }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [ДАННЫЕ 7/7 подписки]: " + error); throw; }
+        Program.WriteLog("ДАННЫЕ 7/7: подписки и таймер задач — OK; голос отложен до окна/трея");
+    }
+
+    /// Окно уже готово: только теперь в фоне проверяем курс, Python/модели и запускаем движок.
+    /// Тяжёлые синхронные участки уходят в Task.Run, чтобы UI не замирал ни на одном старте.
+    public void StartBackgroundStartup()
+    {
+        if (System.Threading.Interlocked.Exchange(ref _backgroundStarted, 1) != 0) return;
+        Program.WriteLog($"ФОН: старт инициализации голоса и курса валют (UI уже готов, {Program.StartupMilliseconds} мс)");
+        try { _ = StartVoiceAsync(); }
+        catch (Exception error)
+        {
+            Program.WriteLog("ОШИБКА [ФОН: постановка голосовой задачи]: " + error);
+        }
+        _ = Task.Run(async () =>
+        {
+            Program.WriteLog("ФОН [курс валют]: проверка — начало");
+            try
+            {
+                await ExchangeRate.EnsureFreshAsync(Append).ConfigureAwait(false);
+                Program.WriteLog("ФОН [курс валют]: проверка — OK");
             }
-        };
-        boot.Start();
+            catch (Exception error) { Program.WriteLog("ОШИБКА [ФОН [курс валют]]: " + error); }
+        });
     }
 
     /// Сначала модели из Sia Store (или проверка уже скачанных), затем движок Silero.
+    /// Запускается только из StartBackgroundStartup; ни один этап не выполняется в UI-потоке.
     private async Task StartVoiceAsync()
     {
-        // Python с Torch и silero-tts — отдельный комплект Sia Store, не часть ZIP.
-        // Первый запуск скачивает его с докачкой и проверкой SHA-256.
-        var runtime = await VoiceRuntimeStore.EnsureAsync(_dir, Append).ConfigureAwait(true);
+        var sw = Stopwatch.StartNew();
+        Program.WriteLog("ФОН 1/4 [Python runtime]: проверка/установка — начало");
+        VoiceRuntimeStore.Result runtime;
+        try
+        {
+            // Python с Torch и silero-tts — отдельный комплект Sia Store, не часть ZIP.
+            // Первый запуск скачивает его с докачкой и проверкой SHA-256.
+            runtime = await Task.Run(() => VoiceRuntimeStore.EnsureAsync(_dir, Append)).ConfigureAwait(true);
+            Program.WriteLog($"ФОН 1/4 [Python runtime]: OK — {runtime.Message}");
+        }
+        catch (Exception error)
+        {
+            Append("Голос: не удалось проверить Python — " + error.Message);
+            Program.WriteLog("ОШИБКА [ФОН 1/4 Python runtime]: " + error);
+            Program.WriteLog($"ИТОГ ФОНА: остановлен на Python runtime через {sw.Elapsed.TotalSeconds:F1} с; движок не запускался");
+            return;
+        }
+        Program.WriteLog("ФОН 2/4 [применение путей Python и config]: начало");
         if (runtime.Ok)
         {
-            UseInstalledVoiceRuntime(runtime);
+            try
+            {
+                UseInstalledVoiceRuntime(runtime);
+                Program.WriteLog("ФОН 2/4 [пути Python/config]: OK");
+            }
+            catch (Exception error)
+            {
+                Append("Голос: пути Python не применились — " + error.Message);
+                Program.WriteLog("ОШИБКА [ФОН 2/4 пути Python/config]: " + error);
+            }
         }
         else
         {
             Append("Голос: Python для голоса пока не установлен — " + runtime.Message);
+            Program.WriteLog("ФОН 2/4 [пути Python/config]: пропущено — Python не установлен");
         }
 
+        Program.WriteLog("ФОН 3/4 [модели Silero]: проверка/загрузка — начало");
         try
         {
-            await SileroModelStore.EnsureAsync(_voice.Options.ModelsDirFull, _voice.Options.Model, Append).ConfigureAwait(true);
+            await Task.Run(() => SileroModelStore.EnsureAsync(_voice.Options.ModelsDirFull, _voice.Options.Model, Append)).ConfigureAwait(true);
+            Program.WriteLog("ФОН 3/4 [модели Silero]: OK");
         }
         catch (Exception error)
         {
             Append("Модели голоса: не удалось скачать из Sia Store — " + error.Message);
+            Program.WriteLog("ОШИБКА [ФОН 3/4 модели Silero]: " + error);
         }
-        await _voice.StartAsync().ConfigureAwait(true);
+        Program.WriteLog("ФОН 4/4 [движок Silero]: запуск — начало");
+        bool voiceOk = false;
+        try
+        {
+            voiceOk = await Task.Run(() => _voice.StartAsync()).ConfigureAwait(true);
+            Program.WriteLog($"ФОН 4/4 [движок Silero]: {(voiceOk ? "OK — готов" : "ОШИБКА — не готов")}");
+        }
+        catch (Exception error)
+        {
+            Append("Голос: движок не запустился — " + error.Message);
+            Program.WriteLog("ОШИБКА [ФОН 4/4 движок Silero]: " + error);
+        }
+        Program.WriteLog($"ИТОГ ФОНА: завершено за {sw.Elapsed.TotalSeconds:F1} с; движок {(voiceOk ? "готов" : "не готов")}");
     }
 
     /// <summary>Прописать скачанный runtime и для голоса, и для Python-скриптов заданий.</summary>
@@ -335,28 +436,42 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         }
         voice["engine_port"] ??= 8111;
         voice["engine_dir"] ??= "voice\\Engine";
-        voice["models_dir"] ??= "voice\\Models";
         voice["python"] ??= "";
         voice["speaker"] ??= "baya";
         voice["model"] ??= "v5_6_ru";
         voice["rate"] ??= 48000;
 
-        // Старая установка могла уже иметь Python рядом с EXE — используем его.
-        // В новом ZIP программы Python нет: VoiceRuntimeStore скачает отдельный комплект.
-        var bundledPython = Path.Combine(_dir, "python", "python.exe");
-        bool bundledConfigured = false;
-        if (File.Exists(bundledPython))
+        // Скачанные runtime, голосовые модели и кэш голоса живут в общем каталоге данных,
+        // а не рядом с программой. Путь моделей и кэша всегда ведёт в этот каталог.
+        bool layoutChanged = false;
+        var modelsDir = VoiceRuntimeStore.ModelsDir();
+        var voiceCache = VoiceRuntimeStore.CacheDir();
+        if (!string.Equals(Str(voice["models_dir"]), modelsDir, StringComparison.OrdinalIgnoreCase))
         {
-            if (string.IsNullOrWhiteSpace(Str(_config["python"])))
+            voice["models_dir"] = modelsDir;
+            layoutChanged = true;
+        }
+        if (!string.Equals(Str(voice["cache_dir"]), voiceCache, StringComparison.OrdinalIgnoreCase))
+        {
+            voice["cache_dir"] = voiceCache;
+            layoutChanged = true;
+        }
+
+        var runtimePython = VoiceRuntimeStore.PythonExe();
+        var runtimeWindow = VoiceRuntimeStore.PythonWindowExe();
+        if (File.Exists(runtimePython))
+        {
+            var currentPython = Str(_config["python"]);
+            if (currentPython.Length == 0 || !File.Exists(currentPython) || IsProgramPath(currentPython))
             {
-                _config["python"] = bundledPython;
-                bundledConfigured = true;
+                _config["python"] = runtimePython;
+                layoutChanged = true;
             }
-            if (string.IsNullOrWhiteSpace(Str(voice["python"])))
+            var currentVoicePython = Str(voice["python"]);
+            if (currentVoicePython.Length == 0 || !File.Exists(currentVoicePython) || IsProgramPath(currentVoicePython))
             {
-                var bundledWindow = Path.Combine(_dir, "python", "pythonw.exe");
-                voice["python"] = File.Exists(bundledWindow) ? bundledWindow : bundledPython;
-                bundledConfigured = true;
+                voice["python"] = File.Exists(runtimeWindow) ? runtimeWindow : runtimePython;
+                layoutChanged = true;
             }
         }
 
@@ -369,7 +484,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         }
 
         // Первый запуск на новом компьютере: паспорт программы должен появиться на месте (директива 30).
-        if (!File.Exists(_configPath) || bundledConfigured) SaveConfig();
+        if (!File.Exists(_configPath) || layoutChanged) SaveConfig();
     }
 
     public void SaveConfig()
@@ -383,6 +498,20 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     }
 
     private static string Str(JsonNode? n) => n?.GetValue<string>() ?? "";
+
+    private bool IsProgramPath(string path)
+    {
+        try
+        {
+            string full = Path.GetFullPath(path);
+            string dir = Path.GetFullPath(_dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            return full.StartsWith(dir, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
     private static int Num(JsonNode? n, int fallback)
     {
         try { return n?.GetValue<int>() ?? fallback; } catch { return fallback; }
@@ -985,12 +1114,11 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             }
         }
 
-        // Портативный Python рядом с программой (если положат папку python\).
-        var bundled = Path.Combine(_dir, "python", "python.exe");
-        if (File.Exists(bundled)) return bundled;
-
-        var bundledW = Path.Combine(_dir, "pythonw.exe");
-        if (File.Exists(bundledW)) return bundledW;
+        // Python, установленный самой программой в общий каталог данных.
+        var managed = VoiceRuntimeStore.PythonExe();
+        if (File.Exists(managed)) return managed;
+        var managedWindow = VoiceRuntimeStore.PythonWindowExe();
+        if (File.Exists(managedWindow)) return managedWindow;
 
         // Последняя надежда — Python из PATH; если его нет, включится голос Windows.
         return "python";
@@ -1230,14 +1358,18 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     /// иначе после замены каталога программы может остаться относительный хвост пути.
     private string[] PrivacyKnownPaths()
     {
-        var voice = _voice.Options;
+        // Append вызывается уже во время MigrateLegacy в конструкторе — _voice тогда ещё null.
+        // Поэтому пути голосового кита необязательны, базовые пути журнала есть всегда.
+        SiaSileroKit.SileroOptions? voice = null;
+        try { if (_voice is not null) voice = _voice.Options; }
+        catch (Exception error) { Program.WriteLog("ОШИБКА [журнал: чтение путей голоса]: " + error); }
         return new[]
         {
             _dir, _journalPath, _configPath, AppContext.BaseDirectory,
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            voice.ProgramDir, voice.ConfigPath, voice.Python,
-            voice.EngineDirFull, voice.ServePy, voice.ModelsDirFull, voice.CacheDirFull
-        }.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            voice?.ProgramDir, voice?.ConfigPath, voice?.Python,
+            voice?.EngineDirFull, voice?.ServePy, voice?.ModelsDirFull, voice?.CacheDirFull
+        }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     /// Текст журнала с учётом фильтра — его и показывает окно.
@@ -1252,7 +1384,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
             }
             // Общий режим приватности действует на все поверхности журнала:
             // основное окно «Журнал», JournalText и локальный API /api/log.
-            bool hidden = RuntimeSettings.Current.Privacy;
+            bool hidden = TaskRunUi.Privacy;
             string[] known = PrivacyKnownPaths();
             return string.Join("\n", src.Select(e =>
                 $"[{e.Ts:HH:mm:ss}] {(hidden ? PrivacyMask.Text(e.Text, true, known) : e.Text)}"));
@@ -1292,19 +1424,30 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         }
 
         var clean = text.TrimEnd();
-        _entries.Add((DateTime.Now, Classify(clean), clean));
-        if (_entries.Count > 2000) _entries.RemoveRange(0, 500);
-
-        OnPropertyChanged(nameof(FilteredJournal));
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_journalPath)!);
-            // На диске при активной маскировке тоже не оставляем новых сырых путей.
-            // Внутренний буфер _entries остаётся сырым и раскрывается только явным показом данных.
-            string stored = RuntimeSettings.Current.Privacy ? PrivacyMask.Text(clean, true, PrivacyKnownPaths()) : clean;
-            File.AppendAllText(_journalPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {stored}\n", Encoding.UTF8);
+            _entries.Add((DateTime.Now, Classify(clean), clean));
+            if (_entries.Count > 2000) _entries.RemoveRange(0, 500);
+            OnPropertyChanged(nameof(FilteredJournal));
         }
-        catch { }
+        catch (Exception error)
+        {
+            // Ошибка журнала не должна валить старт или фоновую задачу.
+            Program.WriteLog("ОШИБКА [журнал: запись в памяти]: " + error);
+        }
+        // На диске при активной маскировке тоже не оставляем новых сырых путей.
+        // Внутренний буфер _entries остаётся сырым и раскрывается только явным показом данных.
+        string stored = clean;
+        if (TaskRunUi.Privacy)
+        {
+            try { stored = PrivacyMask.Text(clean, true, PrivacyKnownPaths()); }
+            catch (Exception error)
+            {
+                stored = "[запись журнала скрыта: ошибка маскировки]";
+                Program.WriteLog("ОШИБКА [журнал: маскировка]: " + error);
+            }
+        }
+        Program.WriteLog(stored);
     }
 
     /// Очистить журнал: и то, что на экране, и файл на диске.
@@ -1317,12 +1460,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         }
 
         _entries.Clear();
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_journalPath)!);
-            File.WriteAllText(_journalPath, "", Encoding.UTF8);
-        }
-        catch { }
+        Program.ClearLog();
 
         Append("Журнал очищен");
     }

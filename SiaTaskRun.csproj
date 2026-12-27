@@ -9,9 +9,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>1.4.143</Version>
-    <FileVersion>1.4.143</FileVersion>
-    <AssemblyVersion>1.4.143</AssemblyVersion>
+    <Version>1.4.160</Version>
+    <FileVersion>1.4.160</FileVersion>
+    <AssemblyVersion>1.4.160</AssemblyVersion>
     <Product>SiaTaskRun</Product>
     <FileDescription>SiaTaskRun — напоминания</FileDescription>
     <LangVersion>latest</LangVersion>
@@ -30,17 +30,6 @@
     <DefineConstants>$(DefineConstants);RELEASE_BUILD</DefineConstants>
   </PropertyGroup>
 
-  <!-- Kits\ — отдельные проекты-библиотеки. Их исходники не должны попадать в основную сборку
-       через стандартное рекурсивное включение файлов проекта. -->
-  <ItemGroup>
-    <Compile Remove="Kits\**\*.cs" />
-    <EmbeddedResource Remove="Kits\**\*" />
-    <AvaloniaResource Remove="Kits\**\*.axaml" />
-    <AvaloniaXaml Remove="Kits\**\*.axaml" />
-    <Content Remove="Kits\**\*" />
-    <None Remove="Kits\**\*" />
-  </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.4" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
@@ -51,18 +40,17 @@
 
   <ItemGroup>
     <!-- Движок озвучки Silero остаётся доменной зависимостью; его старое окно в новую оболочку не выводится. -->
-    <!-- В рабочем контуре SiaGlobe берём общий кит из SiaKitsLab. В публичном репозитории
-         исходники китов лежат рядом в Kits\, поэтому отдельный клон собирается без соседних папок. -->
-    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj"
-                      Condition="Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj')" />
-    <ProjectReference Include="Kits\SiaSileroKit\SiaSileroKit.csproj"
-                      Condition="!Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj')" />
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaSileroKit\SiaSileroKit.csproj" />
+    <ProjectReference Include="..\..\SiaKitsLab\Kits\SiaGlobe.UI.Kit\SiaGlobe.UI.Kit.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\icon.ico" />
+    <EmbeddedResource Include="ui.manifest.json" />
+    <!-- Models: HTTPS primary, fallback HTTP only with the pinned manifest hash; CA roots as in SiaUpdater. -->
+    <EmbeddedResource Include="Assets\silero-models.lock.json" />
+    <EmbeddedResource Include="Assets\SiaStoreTrust\*.pem" />
     <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="themes\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Python и голосовые модели в ZIP не входят: их отдельные комплекты Sia Store
          скачивает VoiceRuntimeStore / SileroModelStore при первом запуске. -->
@@ -72,11 +60,6 @@
     <None Update="scripts\balance_polza.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="scripts\ru_num.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="scripts\README-BALANCE-DEEPSEEK.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <!-- Публичный клон: движок Silero едет рядом с EXE без внутреннего build.json. -->
-    <Content Include="Kits\SiaSileroKit\assets\Engine\**\*"
-             Link="voice\Engine\%(RecursiveDir)%(Filename)%(Extension)"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-             Condition="!Exists('..\..\SiaKitsLab\Kits\SiaSileroKit\assets\Engine')" />
   </ItemGroup>
   <Target Name="RemovePdbAfterPublish" AfterTargets="Publish">
     <ItemGroup><PdbFilesToDelete Include="$(PublishDir)**\*.pdb" /></ItemGroup>

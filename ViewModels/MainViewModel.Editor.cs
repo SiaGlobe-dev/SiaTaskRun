@@ -330,6 +330,14 @@ public sealed partial class MainViewModel
     }
     public string EditCountText => EditIntervalCount <= 0 ? Loc.Format("editor.count_none", 0) : Loc.Format("editor.value_number_fmt", EditIntervalCount);
 
+    /// <summary>Повторять напоминание после срабатывания. При включённом повторе MaxCount=0 — без ограничения.</summary>
+    private bool _editRepeatEnabled = true;
+    public bool EditRepeatEnabled
+    {
+        get => _editRepeatEnabled;
+        set { _editRepeatEnabled = value; OnPropertyChanged(); }
+    }
+
     /// Слово после числа: «каждые 5 минут», «каждые 1 час» — по-русски, без «минута(ы)».
     public string IntervalUnit => EditIntervalType switch
     {
@@ -392,7 +400,8 @@ public sealed partial class MainViewModel
         EditWhen = "daily"; EditTime = "09:00"; EditDays = "Mon,Tue,Wed,Thu,Fri";
         EditStartDay = 1; EditEndDay = 30; EditHours = "12:00";
         EditIntervalType = "minutes"; EditIntervalValue = 5;
-        EditIntervalCount = 0;
+        EditRepeatEnabled = true;
+        EditIntervalCount = 1;
         EditVolume = 100;
         EditEnabled = true;
         EditStdNotify = true;
@@ -429,7 +438,8 @@ public sealed partial class MainViewModel
         EditHours = string.Join(",", t.Trigger.Hours.Count > 0 ? t.Trigger.Hours : new List<string> { "12:00" });
         EditIntervalType = t.Reminder.IntervalType;
         EditIntervalValue = t.Reminder.IntervalValue;
-        EditIntervalCount = t.Reminder.Enabled ? t.Reminder.MaxCount : 0;
+        EditRepeatEnabled = t.Reminder.Enabled;
+        EditIntervalCount = t.Reminder.MaxCount;
         EditVolume = t.SoundVolume;
         EditEnabled = t.Enabled;
         EditStdNotify = t.StdNotify;
@@ -473,9 +483,9 @@ public sealed partial class MainViewModel
             ? EditHours.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).ToList()
             : new List<string>();
 
-        // Количество повторов 0 — без повторов. Старые задачи с Enabled=true и MaxCount=0
-        // продолжают работать как раньше; новое сохранение из формы записывает явное число.
-        task.Reminder.Enabled = EditIntervalCount > 0;
+        // Количество повторов 0 — БЕЗ ОГРАНИЧЕНИЯ: цикл идёт, пока дело не поставят на паузу.
+        // Отдельный тумблер «Повторять напоминание» сохраняет старые задачи с Enabled=false.
+        task.Reminder.Enabled = EditRepeatEnabled;
         task.Reminder.IntervalType = EditIntervalType;
         task.Reminder.IntervalValue = Math.Clamp(EditIntervalValue, EditIntervalMinimum, EditIntervalMaximum);
         task.Reminder.MaxCount = Math.Clamp(EditIntervalCount, 0, EditIntervalCountMaximum);

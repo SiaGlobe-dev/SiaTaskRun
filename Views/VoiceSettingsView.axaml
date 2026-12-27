@@ -1,0 +1,152 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="using:SiaGlobe.UI.Kit.Controls"
+             xmlns:icons="using:SiaGlobe.UI.Kit.Icons"
+             x:Class="SiaTaskRun.Views.VoiceSettingsView">
+  <ScrollViewer x:Name="VoiceScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="18,16,18,18" Spacing="14">
+
+      <!-- Карточка 1. Вердикт и четыре проверки с векторными статусами ICON-011 / ICON-012. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.status.title]}"/>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <icons:SiaIcon x:Name="VerdictIcon" IconId="ICON-011" IconSize="24" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VerdictText" Grid.Column="1" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource FlAccentBrush}"
+                       TextWrapping="Wrap" Text="{Binding Loc[voice.status.checking]}"/>
+          </Grid>
+          <Border Height="1" Background="{DynamicResource FlLineBrush}"/>
+          <StackPanel x:Name="ChecksPanel" Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <icons:SiaIcon x:Name="PythonStatusIcon" IconId="ICON-012" IconSize="22" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding Loc[voice.check.python]}"/>
+                <TextBlock x:Name="PythonDetail" Classes="small" FontSize="16" Text="{Binding Loc[voice.status.checking]}"/>
+              </StackPanel>
+              <Button x:Name="DownloadPythonButton" Grid.Column="2" Classes="primary compact" Click="OnDownloadPythonClick"
+                      Content="{Binding Loc[voice.action.download_python]}" IsVisible="False" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <icons:SiaIcon x:Name="PackageStatusIcon" IconId="ICON-012" IconSize="22" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding Loc[voice.check.package]}"/>
+                <TextBlock x:Name="PackageDetail" Classes="small" FontSize="16" Text="{Binding Loc[voice.status.checking]}"/>
+              </StackPanel>
+              <Button x:Name="InstallVoiceButton" Grid.Column="2" Classes="primary compact" Click="OnInstallVoiceClick"
+                      Content="{Binding Loc[voice.action.install_voice]}" IsVisible="False" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <icons:SiaIcon x:Name="EngineStatusIcon" IconId="ICON-012" IconSize="22" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding Loc[voice.check.engine]}"/>
+                <TextBlock x:Name="EngineDetail" Classes="small" FontSize="16" Text="{Binding Loc[voice.status.checking]}"/>
+              </StackPanel>
+              <Button x:Name="StartEngineButton" Grid.Column="2" Classes="ghost compact" Click="OnStartEngineClick"
+                      Content="{Binding Loc[voice.action.start_engine]}" IsVisible="False" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <icons:SiaIcon x:Name="ModelStatusIcon" IconId="ICON-012" IconSize="22" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Classes="caption" Text="{Binding Loc[voice.check.model]}"/>
+                <TextBlock x:Name="ModelDetail" Classes="small" FontSize="16" Text="{Binding Loc[voice.status.checking]}"/>
+              </StackPanel>
+              <Button x:Name="DownloadModelButton" Grid.Column="2" Classes="ghost compact" Click="OnDownloadModelClick"
+                      Content="{Binding Loc[voice.action.download_model]}" IsVisible="False" VerticalAlignment="Center"/>
+            </Grid>
+          </StackPanel>
+          <Border x:Name="TwoPythonWarningPanel" IsVisible="False" Background="{DynamicResource FlAccentSoftBrush}"
+                  BorderBrush="{DynamicResource FlAccentBrush}" BorderThickness="1"
+                  CornerRadius="{DynamicResource FlButtonRadius}" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <icons:SiaIcon IconId="ICON-012" IconSize="22" ColorKey="FlAccentBrush" VerticalAlignment="Center"/>
+              <TextBlock x:Name="TwoPythonWarningText" Grid.Column="1" Classes="small" FontSize="16" FontWeight="SemiBold"/>
+            </Grid>
+          </Border>
+          <TextBlock x:Name="OperationStatusText" Classes="small" FontSize="16" FontWeight="SemiBold" Text=""/>
+          <Button x:Name="CheckAgainButton" Classes="ghost compact" Click="OnCheckAgainClick"
+                  Content="{Binding Loc[voice.action.check_again]}" HorizontalAlignment="Left"/>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+      <!-- Карточка 2. Ручной Python: в приватности путь показан маской, поля и выбор защищены. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.python.title]}"/>
+          <TextBlock Classes="small" FontSize="16" Text="{Binding Loc[voice.python.hint]}"/>
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="PythonBox" FontSize="16" Height="38" VerticalContentAlignment="Center"/>
+            <Button x:Name="BrowsePythonButton" Grid.Column="1" Classes="ghost compact" Click="OnBrowsePythonClick"
+                    Content="{Binding Loc[voice.action.browse]}"/>
+            <Button x:Name="ApplyPythonButton" Grid.Column="2" Classes="primary compact" Click="OnApplyPythonClick"
+                    Content="{Binding Loc[voice.action.apply]}"/>
+          </Grid>
+          <TextBlock x:Name="PythonPrivacyHint" Classes="small" FontSize="16" Foreground="{DynamicResource FlAccentBrush}"
+                     Text="{Binding Loc[voice.python.privacy_hint]}" IsVisible="False"/>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+      <!-- Карточка 3. Голос и проверка произношения. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.speaker.title]}"/>
+          <TextBlock Classes="small" FontSize="16" Text="{Binding Loc[voice.speaker.hint]}"/>
+          <WrapPanel Orientation="Horizontal">
+            <ComboBox x:Name="SpeakerCombo" MinWidth="280" Margin="0,0,12,8"/>
+            <Button x:Name="TestVoiceButton" Classes="primary compact" Click="OnTestVoiceClick"
+                    Content="{Binding Loc[voice.action.test_voice]}" Margin="0,0,0,8"/>
+          </WrapPanel>
+          <TextBlock x:Name="TestResultText" Classes="small" FontSize="16" FontWeight="SemiBold" Text=""/>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+      <!-- Карточка 4. Громкость: тот же Slider.aged, что у эталона и редактора дел. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.volume.title]}"/>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+            <TextBlock Classes="caption" Text="{Binding Loc[voice.volume.label]}"/>
+            <TextBlock x:Name="VolumeValueText" Grid.Column="1" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource FlAccentBrush}" Text="100%"/>
+          </Grid>
+          <Slider x:Name="VolumeSlider" Classes="aged" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"/>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+      <!-- Карточка 5. Журнал (в приватности перерисовывается из сырого буфера с маской). -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.journal.title]}"/>
+          <TextBlock Classes="small" FontSize="16" Text="{Binding Loc[voice.journal.hint]}"/>
+          <TextBox x:Name="JournalBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                   FontFamily="{DynamicResource FlMonoFont}" FontSize="14" MinHeight="200" Height="240"
+                   VerticalContentAlignment="Top" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock x:Name="CacheText" Classes="small" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button x:Name="ClearCacheButton" Grid.Column="1" Classes="ghost compact" Click="OnClearCacheClick"
+                    Content="{Binding Loc[voice.action.clear_cache]}" Margin="12,0,0,0"/>
+          </Grid>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+      <!-- Карточка 6. Где что лежит: значения маскируются общим режимом приватности. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.paths.title]}"/>
+          <TextBlock x:Name="PathsPrivacyNote" Classes="small" FontSize="16" Foreground="{DynamicResource FlAccentBrush}"
+                     Text="{Binding Loc[voice.paths.privacy_note]}" IsVisible="False"/>
+          <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="10">
+            <TextBlock Grid.Row="0" Grid.Column="0" Classes="caption" Text="{Binding Loc[voice.paths.python]}"/>
+            <TextBlock x:Name="PathPythonText" Grid.Row="0" Grid.Column="1" Classes="small" FontSize="16"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Classes="caption" Text="{Binding Loc[voice.paths.engine]}"/>
+            <TextBlock x:Name="PathEngineText" Grid.Row="1" Grid.Column="1" Classes="small" FontSize="16"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Classes="caption" Text="{Binding Loc[voice.paths.models]}"/>
+            <TextBlock x:Name="PathModelsText" Grid.Row="2" Grid.Column="1" Classes="small" FontSize="16"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Classes="caption" Text="{Binding Loc[voice.paths.cache]}"/>
+            <TextBlock x:Name="PathCacheText" Grid.Row="3" Grid.Column="1" Classes="small" FontSize="16"/>
+          </Grid>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

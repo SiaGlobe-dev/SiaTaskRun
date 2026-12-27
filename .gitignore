@@ -44,6 +44,8 @@ _private/
 temp/
 logs/
 log/
+lang_SiaUpdater/
+themes_SiaUpdater/
 
 # Downloaded runtime and partial kits are never stored in git
 python/
