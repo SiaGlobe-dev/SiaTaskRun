@@ -36,11 +36,11 @@
       "items": [
         {
           "kind": "checkbox",
-          "id": "privacy",
+          "id": "showSensitive",
           "labelKey": "settings.privacy",
           "descriptionKey": "settings.privacy_hint",
-          "default": true,
-          "adapter": "privacy"
+          "default": false,
+          "adapter": "showSensitive"
         }
       ]
     }

@@ -62,12 +62,13 @@ public static class UiStateMigration
         }
 
         if (state.Options is null) state.Options = new JsonObject();
-        if (!state.Options.ContainsKey(TaskRunUi.PrivacyOptionId))
-        {
-            // Главное, что нельзя потерять при миграции: старый общий режим приватности.
-            bool privacy = !(shell["privacy"] is JsonValue pv && pv.TryGetValue<bool>(out bool oldPrivacy)) || oldPrivacy;
-            state.Options[TaskRunUi.PrivacyOptionId] = privacy;
-        }
+        // Старая неоднозначная опция privacy означала «скрыто» при true и имела default true.
+        // Новый положительный контракт: showSensitive=false по умолчанию — скрыто; пользователь
+        // включает true, только когда сам разрешает показ. Старое значение не переносим:
+        // после обновления безопасное состояние по умолчанию — глаз перечёркнут.
+        state.Options.Remove("privacy");
+        if (!state.Options.ContainsKey(TaskRunUi.ShowSensitiveOptionId))
+            state.Options[TaskRunUi.ShowSensitiveOptionId] = false;
 
         state.Schema = SiaUiState.CurrentSchema;
         string serialized = JsonSerializer.Serialize(state, JsonOptions);

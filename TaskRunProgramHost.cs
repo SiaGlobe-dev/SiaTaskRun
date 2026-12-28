@@ -56,6 +56,9 @@ public sealed class TaskRunProgramHost : ISiaProgramHost
     public string? ExecuteCommand(string command)
         => command == SiaBuiltInCommands.UpdatesCheck ? UpdateCheckHandler?.Invoke() : null;
 
+    /// <summary>Журнал восстановления SiaUpdater из ядра идёт в общий SiaTaskRun.log.</summary>
+    public void WriteLog(string message) => Program.WriteLog(message);
+
     private static string? ReadConfigString(string name)
     {
         try

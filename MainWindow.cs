@@ -354,6 +354,53 @@ public sealed class MainWindow : SiaShellWindow
             case "close_settings":
                 CurrentSettingsWindow?.Close();
                 return BuildPipeState();
+            case "updater_recovery_state":
+            {
+                if (CurrentSettingsWindow is null) return ErrorState("settings window is not open");
+                var recoveryState = BuildPipeState();
+                recoveryState["updater_recovery"] = CurrentSettingsWindow.UpdaterRecoveryStateJson();
+                return recoveryState;
+            }
+            case "updater_recovery_start":
+            {
+                if (CurrentSettingsWindow is null) return ErrorState("settings window is not open");
+                // Диагностический вход вызывает ровно тот же BeginUpdaterRecovery, что и нажатие кнопки.
+                bool started = CurrentSettingsWindow.BeginUpdaterRecovery();
+                var recoveryStarted = BuildPipeState();
+                recoveryStarted["started"] = started;
+                recoveryStarted["updater_recovery"] = CurrentSettingsWindow.UpdaterRecoveryStateJson();
+                return recoveryStarted;
+            }
+            case "updater_recovery_confirm":
+            case "updater_recovery_cancel":
+            {
+                if (CurrentSettingsWindow is null) return ErrorState("settings window is not open");
+                // Тот же ResolveUpdaterRecoveryConfirmation, что вызывают кнопки «Заменить SiaUpdater.exe» и «Отмена».
+                bool accepted = cmd == "updater_recovery_confirm";
+                bool resolved = CurrentSettingsWindow.ResolveUpdaterRecoveryConfirmation(accepted);
+                var confirmationState = BuildPipeState();
+                confirmationState["resolved"] = resolved;
+                confirmationState["updater_recovery"] = CurrentSettingsWindow.UpdaterRecoveryStateJson();
+                return confirmationState;
+            }
+            case "settings_scroll":
+            {
+                if (CurrentSettingsWindow?.SettingsScrollViewer is not { } settingsScroll) return ErrorState("settings window is not open");
+                if (double.TryParse(Arg(request, "y", "offset", "value"), NumberStyles.Float, CultureInfo.InvariantCulture, out double settingsY))
+                {
+                    double max = Math.Max(0, settingsScroll.Extent.Height - settingsScroll.Viewport.Height);
+                    settingsScroll.Offset = new Vector(0, Math.Clamp(settingsY, 0, max));
+                }
+                var settingsState = BuildPipeState();
+                settingsState["settings_scroll_y"] = settingsScroll.Offset.Y;
+                settingsState["settings_scroll_extent"] = settingsScroll.Extent.Height;
+                settingsState["settings_scroll_viewport"] = settingsScroll.Viewport.Height;
+                return settingsState;
+            }
+            case "updater_recovery_scroll":
+                if (CurrentSettingsWindow is null) return ErrorState("settings window is not open");
+                CurrentSettingsWindow.ScrollToUpdaterRecovery();
+                return BuildPipeState();
             case "voice_window":
             case "open_voice":
             case "voice":
@@ -403,13 +450,25 @@ public sealed class MainWindow : SiaShellWindow
                 SetPrivacy(hidden);
                 return BuildPipeState();
             }
+            case "show_sensitive":
+            case "set_show_sensitive":
+            {
+                string rawShow = Arg(request, "value", "show_sensitive", "shown", "enabled").Trim().ToLowerInvariant();
+                bool showNow;
+                if (rawShow.Length == 0) showNow = !TaskRunUi.ShowSensitive;
+                else if (rawShow is "1" or "true" or "on" or "yes" or "shown" or "show") showNow = true;
+                else if (rawShow is "0" or "false" or "off" or "no" or "hidden" or "hide" or "mask") showNow = false;
+                else return ErrorState("show_sensitive: expected true/false");
+                TaskRunUi.SetShowSensitive(showNow);
+                return BuildPipeState();
+            }
             case "privacy_probe":
             {
                 string sample = Arg(request, "text", "value");
                 return new JsonObject
                 {
-                    ["ok"] = true, ["privacy"] = TaskRunUi.Privacy, ["input"] = sample,
-                    ["masked"] = PrivacyMask.Text(sample, TaskRunUi.Privacy, null, Localizer.Instance["voice.path.hidden"])
+                    ["ok"] = true, ["show_sensitive"] = TaskRunUi.ShowSensitive, ["privacy"] = TaskRunUi.Hidden, ["input"] = sample,
+                    ["masked"] = PrivacyMask.Text(sample, TaskRunUi.Hidden, null, Localizer.Instance["voice.path.hidden"])
                 };
             }
             case "editor":
@@ -553,6 +612,9 @@ public sealed class MainWindow : SiaShellWindow
             ["editor_open"] = _editorWindow is { IsVisible: true },
             ["voice_open"] = _voiceWindow is { IsVisible: true },
             ["voice_scroll_y"] = _voiceWindow?.VoiceScrollY ?? 0,
+            ["show_sensitive"] = TaskRunUi.ShowSensitive,
+            ["show_sensitive_default"] = false,
+            ["privacy_option_id"] = "showSensitive",
             ["privacy"] = hidden,
             ["privacy_icon"] = hidden ? "ICON-004-1" : "ICON-004-2",
             ["privacy_tooltip"] = Localizer.Instance[hidden ? "header.privacy_show_tip" : "header.privacy_hide_tip"],
