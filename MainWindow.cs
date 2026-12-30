@@ -38,8 +38,7 @@ public sealed class MainWindow : SiaShellWindow
     private readonly MainViewModel _vm;
     private readonly MainBody _body;
     private readonly StackPanel _headerExtras = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-    private Button? _privacyButton;
-    private SiaIcon? _privacyIcon;
+    private SiaPrivacyToggle? _privacyToggle;
     private Button? _voiceButton;
     private bool _allowClose;
     private bool _pipeActive;
@@ -92,6 +91,7 @@ public sealed class MainWindow : SiaShellWindow
             _pipePulseTimer.Stop();
             _pipe.Activity -= OnPipeActivity;
             _pipe.Dispose();
+            try { _privacyToggle?.Dispose(); } catch { }
             try { CurrentSettingsWindow?.Close(); } catch { }
             try { _editorWindow?.Close(); } catch { }
             try { _voiceWindow?.Close(); } catch { }
@@ -105,10 +105,8 @@ public sealed class MainWindow : SiaShellWindow
 
     private void BuildHeaderExtras()
     {
-        _privacyIcon = new SiaIcon("ICON-004-1", 22, "FlAccentBrush");
-        _privacyButton = new Button { Content = _privacyIcon, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
-        _privacyButton.Classes.Add("headerIcon");
-        _privacyButton.Click += (_, _) => SetPrivacy(!TaskRunUi.Privacy);
+        // Штатный глазик приватности ядра: без подложки и рамки, только иконка и цвет.
+        _privacyToggle = new SiaPrivacyToggle(_runtime);
 
         _voiceButton = new Button
         {
@@ -122,13 +120,11 @@ public sealed class MainWindow : SiaShellWindow
         _voiceButton.Classes.Add("ghost");
         _voiceButton.Click += (_, _) => ShowVoiceSettings();
 
-        _headerExtras.Children.Add(_privacyButton);
+        _headerExtras.Children.Add(_privacyToggle);
         _headerExtras.Children.Add(_voiceButton);
         SetHeaderRight(_headerExtras);
         UpdatePrivacyVisual();
     }
-
-    private static IBrush ResourceBrush(string key) => Application.Current?.Resources[key] as IBrush ?? Brushes.Transparent;
 
     public void SetPrivacy(bool hidden)
     {
@@ -138,19 +134,6 @@ public sealed class MainWindow : SiaShellWindow
 
     public void UpdatePrivacyVisual()
     {
-        bool hidden = TaskRunUi.Privacy;
-        if (_privacyIcon is not null)
-        {
-            _privacyIcon.IconId = hidden ? "ICON-004-1" : "ICON-004-2";
-            _privacyIcon.ColorKey = hidden ? "FlAccentBrush" : "FlHeaderTextBrush";
-        }
-        if (_privacyButton is not null)
-        {
-            _privacyButton.Background = hidden ? ResourceBrush("FlAccentSoftBrush") : Brushes.Transparent;
-            _privacyButton.BorderBrush = hidden ? ResourceBrush("FlAccentBrush") : Brushes.Transparent;
-            _privacyButton.BorderThickness = hidden ? new Thickness(1.5) : new Thickness(0);
-            ToolTip.SetTip(_privacyButton, Localizer.Instance[hidden ? "header.privacy_show_tip" : "header.privacy_hide_tip"]);
-        }
         if (_voiceButton is not null)
         {
             // При повышенном Zoom логическая ширина шапки меньше: оставляем mic-глиф,
@@ -159,10 +142,10 @@ public sealed class MainWindow : SiaShellWindow
             // В очень узком окне при повышенном Zoom голос доступен из меню/после расширения,
             // но кнопки окна и основные действия шапки не должны обрезаться.
             _voiceButton.IsVisible = !(_runtime.State.Zoom > 1.15 && Bounds.Width < 1300);
-            // В таком же узком состоянии прячем дублирующую кнопку приватности (она остаётся
+            // В таком же узком состоянии прячем дублирующий глазик (он остаётся
             // в штатных настройках), чтобы системные Свернуть/Развернуть/Закрыть были видны.
-            if (_privacyButton is not null)
-                _privacyButton.IsVisible = !(_runtime.State.Zoom > 1.15 && Bounds.Width < 1300);
+            if (_privacyToggle is not null)
+                _privacyToggle.IsVisible = !(_runtime.State.Zoom > 1.15 && Bounds.Width < 1300);
             ToolTip.SetTip(_voiceButton, Localizer.Instance["header.voice_tip"]);
         }
         _vm.RefreshPrivacyDisplay();
@@ -603,7 +586,9 @@ public sealed class MainWindow : SiaShellWindow
             ["ok"] = true, ["program"] = "SiaTaskRun", ["version"] = vm.Version, ["mode"] = vm.Mode,
             ["pid"] = Environment.ProcessId, ["pipe"] = _pipe.FullName,
             ["theme"] = theme.Id, ["theme_name"] = theme.DisplayName,
+            ["theme_picker"] = ThemePickerMode, ["theme_list_present"] = ThemeListControl is not null,
             ["language"] = Localizer.Instance.Language,
+            ["language_picker"] = LanguagePickerMode, ["language_list_present"] = LanguageListControl is not null,
             ["tray_icon_theme"] = App.TrayIconTheme,
             ["cny_usd_rate"] = rate.Rate,
             ["cny_usd_source"] = rate.Source,
