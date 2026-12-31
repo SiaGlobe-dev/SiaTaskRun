@@ -164,13 +164,15 @@ public sealed class MainWindow : SiaShellWindow
     {
         try
         {
-            string updater = IOPath.Combine(AppContext.BaseDirectory, "SiaUpdater.exe");
-            if (File.Exists(updater))
+            string appDir = AppContext.BaseDirectory.TrimEnd(IOPath.DirectorySeparatorChar);
+            string installDir = Directory.GetParent(appDir)?.FullName ?? appDir;
+            string setup = IOPath.Combine(installDir, "SiaSetup-Utils-User.exe");
+            if (File.Exists(setup))
             {
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = updater,
-                    Arguments = $"--dir \"{AppContext.BaseDirectory.TrimEnd('\\')}\" --show",
+                    FileName = setup,
+                    WorkingDirectory = installDir,
                     UseShellExecute = true,
                 });
             }
