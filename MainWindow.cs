@@ -18,6 +18,7 @@ using SiaGlobe.UI.Kit;
 using SiaGlobe.UI.Kit.Controls;
 using SiaGlobe.UI.Kit.Icons;
 using SiaGlobe.UI.Kit.Theming;
+using SiaGlobe.UI.Kit.Updates;
 using SiaGlobe.UI.Kit.Windows;
 using SiaTaskRun.Services;
 using SiaTaskRun.ViewModels;
@@ -162,23 +163,11 @@ public sealed class MainWindow : SiaShellWindow
     /// <summary>Штатный вход обновления из шапки SiaShellWindow (команда updates.check манифеста).</summary>
     public string? CheckUpdatesFromHeader()
     {
-        try
-        {
-            string appDir = AppContext.BaseDirectory.TrimEnd(IOPath.DirectorySeparatorChar);
-            string installDir = Directory.GetParent(appDir)?.FullName ?? appDir;
-            string setup = IOPath.Combine(installDir, "SiaSetup-Utils-User.exe");
-            if (File.Exists(setup))
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = setup,
-                    WorkingDirectory = installDir,
-                    UseShellExecute = true,
-                });
-            }
-        }
-        catch { }
-        return null;
+        SiaSetupLaunchResult launch = SiaSetupLauncher.TryLaunch(
+            AppContext.BaseDirectory, "SiaSetup-User-Utilities.exe", message => Program.WriteLog("обновление: " + message));
+        if (launch.Started) return null;
+        _ = SiaUpdateNoticeWindow.ShowAsync(this, _runtime, launch);
+        return SiaUpdateNoticeWindow.Message(_runtime, launch);
     }
 
     /// <summary>Единственное стандартное окно голоса. Немодально, без второй копии.</summary>
