@@ -245,7 +245,7 @@
     "voice.sources.title": "Where components are downloaded from",
     "voice.sources.hint": "SiaTaskRun downloads missing components itself. Addresses, sizes and SHA-256 are pinned in the program.",
     "voice.sources.runtime.title": "Python 3.14.5 + PyTorch + silero-tts kit",
-    "voice.sources.runtime.value": "Primary source — SiaTaskRun GitHub Releases: https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\nFallback source — Sia Store: https://siaplc.ru/kits/taskrun-python/3.14.5/",
+      "voice.sources.runtime.value": "Open-source licences of the main components: Python — PSF License (PSF-2.0) · PyTorch — BSD-3-Clause · NumPy — BSD-3-Clause · silero-tts — MIT (author daswer123); full list in THIRD_PARTY_NOTICES.md.\nPrimary source — SiaTaskRun GitHub Releases: https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\nFallback source — Sia Store: https://siaplc.ru/kits/taskrun-python/3.14.5/",
     "voice.sources.package.title": "silero-tts voice package",
     "voice.sources.package.value": "Installed by pip from PyPI: https://pypi.org/project/silero-tts/ · MIT license, author daswer123.",
     "voice.sources.engine.title": "Silero engine",

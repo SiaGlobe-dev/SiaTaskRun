@@ -245,7 +245,7 @@
     "voice.sources.title": "组件下载来源",
     "voice.sources.hint": "SiaTaskRun 会自动下载缺少的组件。地址、大小和 SHA-256 固定在程序中。",
     "voice.sources.runtime.title": "Python 3.14.5 + PyTorch + silero-tts 组件包",
-    "voice.sources.runtime.value": "主要来源 — SiaTaskRun GitHub Releases：https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\n备用来源 — Sia Store：https://siaplc.ru/kits/taskrun-python/3.14.5/",
+      "voice.sources.runtime.value": "主要组件的开源许可证：Python — PSF License（PSF-2.0）· PyTorch — BSD-3-Clause · NumPy — BSD-3-Clause · silero-tts — MIT（作者 daswer123）；完整列表见 THIRD_PARTY_NOTICES.md。\n主要来源 — SiaTaskRun GitHub Releases：https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\n备用来源 — Sia Store：https://siaplc.ru/kits/taskrun-python/3.14.5/",
     "voice.sources.package.title": "silero-tts 语音包",
     "voice.sources.package.value": "通过 pip 从 PyPI 安装：https://pypi.org/project/silero-tts/ · MIT 许可，作者 daswer123。",
     "voice.sources.engine.title": "Silero 引擎",

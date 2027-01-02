@@ -43,6 +43,8 @@
 
 В окне «Голос» карточка **«Откуда скачиваются компоненты»** показывает источники явно. Комплект Python 3.14.5 + PyTorch + silero-tts: основной источник — <https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5>, запасной — <https://siaplc.ru/kits/taskrun-python/3.14.5/>. Пакет `silero-tts` устанавливается через `pip` из PyPI: <https://pypi.org/project/silero-tts/>. Движок Silero входит в SiaTaskRun / SiaSileroKit и отдельно не скачивается. Модель `v5_6_ru` вместе с голосами `aidar`, `baya`, `eugene`, `kseniya`, `xenia` загружается из Sia Store: <https://siaplc.ru/kits/silero/v5_6_ru/>; manifest и файлы сверяются по SHA-256.
 
+В той же карточке рядом с комплектом указаны открытые лицензии основных компонентов: Python — PSF License (PSF-2.0), PyTorch — BSD-3-Clause, NumPy — BSD-3-Clause, `silero-tts` — MIT (автор daswer123); полный список — в `THIRD_PARTY_NOTICES.md`. Для самого пакета `silero-tts` указаны MIT и автор daswer123, для собственного движка SiaTaskRun / SiaSileroKit — MIT (Elena Me). Для модели и голосов `v5_6_ru` явно указана CC BY-NC-SA 4.0 (некоммерческое использование), а не MIT.
+
 В ZIP программы нет Python, Torch и голосовых весов. Голосовой runtime Python 3.14.5 — отдельный GitHub Release `runtime-python-3.14.5` (запасной склад — Sia Store `kits/taskrun-python/3.14.5`), модель Silero `v5_6_ru` загружается из Sia Store. Программа ставит их в общий каталог данных Windows (ProgramData), а не в папку программы:
 
 - `%ProgramData%\SiaGlobe\SiaTaskRun\Voice\python` — runtime Python/Torch;
