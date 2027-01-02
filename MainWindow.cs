@@ -164,7 +164,7 @@ public sealed class MainWindow : SiaShellWindow
     public string? CheckUpdatesFromHeader()
     {
         SiaSetupLaunchResult launch = SiaSetupLauncher.TryLaunch(
-            AppContext.BaseDirectory, "SiaSetup-User-Utilities.exe", message => Program.WriteLog("обновление: " + message));
+            AppContext.BaseDirectory, "SiaSetup.exe", message => Program.WriteLog("обновление: " + message));
         if (launch.Started) return null;
         _ = SiaUpdateNoticeWindow.ShowAsync(this, _runtime, launch);
         return SiaUpdateNoticeWindow.Message(_runtime, launch);
