@@ -241,6 +241,16 @@
     "journal.clear": "Очистить журнал",
     "journal.close": "Закрыть",
     "tray.open": "Открыть SiaTaskRun",
-    "tray.exit": "Выход"
+    "tray.exit": "Выход",
+    "voice.sources.title": "Откуда скачиваются компоненты",
+    "voice.sources.hint": "SiaTaskRun сам загружает недостающее. Адреса, размеры и SHA-256 закреплены в программе.",
+    "voice.sources.runtime.title": "Комплект Python 3.14.5 + PyTorch + silero-tts",
+    "voice.sources.runtime.value": "Основной источник — GitHub Releases SiaTaskRun: https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\nЗапасной источник — Sia Store: https://siaplc.ru/kits/taskrun-python/3.14.5/",
+    "voice.sources.package.title": "Пакет голоса silero-tts",
+    "voice.sources.package.value": "Устанавливается через pip из PyPI: https://pypi.org/project/silero-tts/ · лицензия MIT, автор daswer123.",
+    "voice.sources.engine.title": "Движок Silero",
+    "voice.sources.engine.value": "Входит в состав SiaTaskRun / SiaSileroKit (Elena Me, MIT) и отдельно не скачивается. Локальный Python-движок работает на этом компьютере.",
+    "voice.sources.model.title": "Модель и голоса Silero v5_6_ru",
+    "voice.sources.model.value": "Модель загружается из Sia Store: https://siaplc.ru/kits/silero/v5_6_ru/ · manifest и файлы проверяются по SHA-256. Голоса aidar, baya, eugene, kseniya, xenia входят в модель и отдельно не скачиваются.\nЛицензия модели — CC BY-NC-SA 4.0 (некоммерческое использование); подробности в THIRD_PARTY_NOTICES.md."
   }
 }

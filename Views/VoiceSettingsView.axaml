@@ -69,6 +69,30 @@
         </StackPanel>
       </kit:SiaThemeCard>
 
+      <!-- Источники загрузки: пользователь видит, откуда берутся комплект Python, пакет, движок и модель. -->
+      <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="cardTitle" Text="{Binding Loc[voice.sources.title]}"/>
+          <TextBlock Classes="small" FontSize="16" Text="{Binding Loc[voice.sources.hint]}" TextWrapping="Wrap"/>
+          <StackPanel Spacing="1" Margin="0,2,0,2">
+            <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding Loc[voice.sources.runtime.title]}"/>
+            <TextBlock Classes="small" FontSize="16" TextWrapping="Wrap" Text="{Binding Loc[voice.sources.runtime.value]}"/>
+          </StackPanel>
+          <StackPanel Spacing="1" Margin="0,2,0,2">
+            <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding Loc[voice.sources.package.title]}"/>
+            <TextBlock Classes="small" FontSize="16" TextWrapping="Wrap" Text="{Binding Loc[voice.sources.package.value]}"/>
+          </StackPanel>
+          <StackPanel Spacing="1" Margin="0,2,0,2">
+            <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding Loc[voice.sources.engine.title]}"/>
+            <TextBlock Classes="small" FontSize="16" TextWrapping="Wrap" Text="{Binding Loc[voice.sources.engine.value]}"/>
+          </StackPanel>
+          <StackPanel Spacing="1" Margin="0,2,0,2">
+            <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding Loc[voice.sources.model.title]}"/>
+            <TextBlock Classes="small" FontSize="16" TextWrapping="Wrap" Text="{Binding Loc[voice.sources.model.value]}"/>
+          </StackPanel>
+        </StackPanel>
+      </kit:SiaThemeCard>
+
       <!-- Карточка 2. Ручной Python: в приватности путь показан маской, поля и выбор защищены. -->
       <kit:SiaThemeCard Classes="card" Padding="20,16,20,18">
         <StackPanel Spacing="10">

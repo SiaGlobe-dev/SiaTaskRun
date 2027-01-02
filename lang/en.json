@@ -241,6 +241,16 @@
     "journal.clear": "Clear journal",
     "journal.close": "Close",
     "tray.open": "Open SiaTaskRun",
-    "tray.exit": "Exit"
+    "tray.exit": "Exit",
+    "voice.sources.title": "Where components are downloaded from",
+    "voice.sources.hint": "SiaTaskRun downloads missing components itself. Addresses, sizes and SHA-256 are pinned in the program.",
+    "voice.sources.runtime.title": "Python 3.14.5 + PyTorch + silero-tts kit",
+    "voice.sources.runtime.value": "Primary source — SiaTaskRun GitHub Releases: https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\nFallback source — Sia Store: https://siaplc.ru/kits/taskrun-python/3.14.5/",
+    "voice.sources.package.title": "silero-tts voice package",
+    "voice.sources.package.value": "Installed by pip from PyPI: https://pypi.org/project/silero-tts/ · MIT license, author daswer123.",
+    "voice.sources.engine.title": "Silero engine",
+    "voice.sources.engine.value": "Included in SiaTaskRun / SiaSileroKit (Elena Me, MIT) and not downloaded separately. The local Python engine runs on this computer.",
+    "voice.sources.model.title": "Silero v5_6_ru model and voices",
+    "voice.sources.model.value": "The model is downloaded from Sia Store: https://siaplc.ru/kits/silero/v5_6_ru/ · manifest and files are verified by SHA-256. Voices aidar, baya, eugene, kseniya, xenia are part of the model and are not downloaded separately.\nModel license — CC BY-NC-SA 4.0 (non-commercial use); see THIRD_PARTY_NOTICES.md."
   }
 }

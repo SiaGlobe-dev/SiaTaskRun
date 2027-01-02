@@ -9,9 +9,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>1.4.174</Version>
-    <FileVersion>1.4.174</FileVersion>
-    <AssemblyVersion>1.4.174</AssemblyVersion>
+    <Version>1.4.175</Version>
+    <FileVersion>1.4.175</FileVersion>
+    <AssemblyVersion>1.4.175</AssemblyVersion>
     <Product>SiaTaskRun</Product>
     <FileDescription>SiaTaskRun — напоминания</FileDescription>
     <LangVersion>latest</LangVersion>
@@ -47,11 +47,16 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\icon.ico" />
     <EmbeddedResource Include="ui.manifest.json" />
+    <EmbeddedResource Include="THIRD_PARTY_NOTICES.md" LogicalName="SiaTaskRun.THIRD_PARTY_NOTICES.md" />
+    <EmbeddedResource Include="LICENSE" LogicalName="SiaTaskRun.LICENSE.txt" />
     <!-- Models: HTTPS primary, fallback HTTP only with the pinned manifest hash; CA roots as in SiaUpdater. -->
     <EmbeddedResource Include="Assets\silero-models.lock.json" />
     <EmbeddedResource Include="Assets\SiaStoreTrust\*.pem" />
     <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="THIRD_PARTY_LICENSES\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Python и голосовые модели в ZIP не входят: их отдельные комплекты Sia Store
          скачивает VoiceRuntimeStore / SileroModelStore при первом запуске. -->
     <Content Include="runtime-python.lock.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

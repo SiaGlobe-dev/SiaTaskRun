@@ -41,6 +41,8 @@
 
 ## Голосовой runtime и модели
 
+В окне «Голос» карточка **«Откуда скачиваются компоненты»** показывает источники явно. Комплект Python 3.14.5 + PyTorch + silero-tts: основной источник — <https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5>, запасной — <https://siaplc.ru/kits/taskrun-python/3.14.5/>. Пакет `silero-tts` устанавливается через `pip` из PyPI: <https://pypi.org/project/silero-tts/>. Движок Silero входит в SiaTaskRun / SiaSileroKit и отдельно не скачивается. Модель `v5_6_ru` вместе с голосами `aidar`, `baya`, `eugene`, `kseniya`, `xenia` загружается из Sia Store: <https://siaplc.ru/kits/silero/v5_6_ru/>; manifest и файлы сверяются по SHA-256.
+
 В ZIP программы нет Python, Torch и голосовых весов. Голосовой runtime Python 3.14.5 — отдельный GitHub Release `runtime-python-3.14.5` (запасной склад — Sia Store `kits/taskrun-python/3.14.5`), модель Silero `v5_6_ru` загружается из Sia Store. Программа ставит их в общий каталог данных Windows (ProgramData), а не в папку программы:
 
 - `%ProgramData%\SiaGlobe\SiaTaskRun\Voice\python` — runtime Python/Torch;
@@ -60,3 +62,7 @@
 ## Сборка
 
 Только через `SiaPublish` по `build.json`; версия хранится в `SiaTaskRun.csproj`. Текущая Released-версия и контрольная сумма публикуются в реестре SiaGlobe. Автор: Elena Me, SiaGlobe. Лицензия MIT.
+
+## Авторство и сторонние компоненты
+
+Собственный код SiaTaskRun — MIT, Copyright © 2026 Elena Me, SiaGlobe; полный текст в корневом `LICENSE`. Авторы и лицензии сторонних библиотек перечислены в `THIRD_PARTY_NOTICES.md` и встроены в EXE как ресурс. Там указаны Avalonia UI, .NET, NAudio, SkiaSharp/Skia, HarfBuzzSharp, Python, PyTorch, NumPy, silero-tts (MIT, автор daswer123) и остальные библиотеки комплекта. **Важно:** веса и голоса модели Silero `v5_6_ru` распространяются Silero Models по CC BY-NC-SA 4.0 (некоммерческое использование), а не по MIT; текст лицензии — `THIRD_PARTY_LICENSES/CC-BY-NC-SA-4.0.txt`. Для коммерческого использования нужно разрешение правообладателя либо замена модели.

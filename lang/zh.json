@@ -241,6 +241,16 @@
     "journal.clear": "清空日志",
     "journal.close": "关闭",
     "tray.open": "打开 SiaTaskRun",
-    "tray.exit": "退出"
+    "tray.exit": "退出",
+    "voice.sources.title": "组件下载来源",
+    "voice.sources.hint": "SiaTaskRun 会自动下载缺少的组件。地址、大小和 SHA-256 固定在程序中。",
+    "voice.sources.runtime.title": "Python 3.14.5 + PyTorch + silero-tts 组件包",
+    "voice.sources.runtime.value": "主要来源 — SiaTaskRun GitHub Releases：https://github.com/SiaGlobe-dev/SiaTaskRun/releases/tag/runtime-python-3.14.5\n备用来源 — Sia Store：https://siaplc.ru/kits/taskrun-python/3.14.5/",
+    "voice.sources.package.title": "silero-tts 语音包",
+    "voice.sources.package.value": "通过 pip 从 PyPI 安装：https://pypi.org/project/silero-tts/ · MIT 许可，作者 daswer123。",
+    "voice.sources.engine.title": "Silero 引擎",
+    "voice.sources.engine.value": "包含在 SiaTaskRun / SiaSileroKit（Elena Me，MIT）中，不单独下载。本地 Python 引擎在本机运行。",
+    "voice.sources.model.title": "Silero v5_6_ru 模型和声音",
+    "voice.sources.model.value": "模型从 Sia Store 下载：https://siaplc.ru/kits/silero/v5_6_ru/ · manifest 和文件按 SHA-256 校验。声音 aidar、baya、eugene、kseniya、xenia 包含在模型中，不单独下载。\n模型许可 — CC BY-NC-SA 4.0（仅限非商业用途）；详见 THIRD_PARTY_NOTICES.md。"
   }
 }
